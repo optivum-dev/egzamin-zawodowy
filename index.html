@@ -735,6 +735,13 @@
       text-transform: none;
     }
 
+    .badge-pending {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      text-transform: none;
+    }
+
     .badge-center {
       background: rgba(96, 165, 250, 0.16);
       color: #93c5fd;
@@ -1114,6 +1121,11 @@
       gap: 0.35rem;
     }
 
+    .candidate-card.pending-card {
+      border-color: rgba(251, 191, 36, 0.48);
+      background: rgba(36, 28, 12, 0.52);
+    }
+
     .center-staff-list {
       display: flex;
       flex-direction: column;
@@ -1371,6 +1383,16 @@
       padding: 0.65rem 0.85rem;
       border-radius: 10px;
       font-size: 0.84rem;
+    }
+
+    .auth-notice-pending {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.45;
     }
 
     .auth-footer-note {
@@ -1774,11 +1796,11 @@
         <div id="ckeCentersScreen" class="cke-subscreen">
           <div class="examiner-section-box">
             <div class="active-qual-banner" style="margin-bottom:0.5rem; padding-bottom:0.5rem;">
-              <h3 id="centerFormTitle" style="font-size:1.05rem; color:#6ee7b7;">🏫 Rejestrowanie i edycja placówek / szkół</h3>
+              <h3 id="centerFormTitle" style="font-size:1.05rem; color:#6ee7b7;">🏫 Rejestrowanie, akceptacja i edycja placówek / szkół</h3>
               <button type="button" id="cancelEditCenterBtn" class="btn-glass" style="display:none; padding:0.32rem 0.7rem; font-size:0.8rem;">Anuluj edycję ośrodka</button>
             </div>
             <p style="font-size:0.82rem; color:var(--text-muted);">
-              Rejestruj, edytuj i usuwaj placówki/ośrodki egzaminacyjne oraz przeglądaj przypisaną kadrę.
+              Konta utworzone samodzielnie przez ośrodek wymagają zatwierdzenia przez egzaminatora przed pierwszym logowaniem.
             </p>
 
             <form id="createCenterForm" class="admin-grid" style="margin-top:0.85rem;">
@@ -1798,7 +1820,7 @@
                 </div>
               </div>
               <div class="form-group" style="justify-content:flex-end;">
-                <button type="submit" id="saveCenterBtn" class="btn-primary">➕ Zarejestruj placówkę / ośrodek</button>
+                <button type="submit" id="saveCenterBtn" class="btn-primary">➕ Zarejestruj i zatwierdź ośrodek</button>
               </div>
             </form>
 
@@ -2016,7 +2038,7 @@
         <button type="submit" id="centerLoginSubmitBtn" class="btn-primary" style="justify-content:center; padding:0.75rem; font-size:0.95rem;">
           Zaloguj jako ośrodek egzaminacyjny
         </button>
-        <p class="auth-footer-note">Wpisz login i hasło ośrodka egzaminacyjnego.</p>
+        <p class="auth-footer-note">Dostęp mają wyłącznie ośrodki zatwierdzone przez egzaminatora.</p>
       </form>
 
       <form id="registerScreenForm" class="auth-screen">
@@ -2024,7 +2046,7 @@
           <label for="regRoleSelect">Typ zakładanego konta</label>
           <select id="regRoleSelect">
             <option value="examiner">Konto egzaminatora (e-mail + hasło)</option>
-            <option value="center">Konto ośrodka egzaminacyjnego / szkoły (login + hasło)</option>
+            <option value="center">Konto ośrodka egzaminacyjnego / szkoły (wymaga akceptacji egzaminatora)</option>
           </select>
         </div>
         <div id="regExaminerFields" style="display:flex; flex-direction:column; gap:0.95rem;">
@@ -2046,6 +2068,9 @@
         </div>
 
         <div id="regCenterFields" style="display:none; flex-direction:column; gap:0.95rem;">
+          <div class="auth-notice-pending">
+            🛡️ <strong>Weryfikacja antyoszustwowa:</strong> samodzielnie utworzone konto ośrodka trafi do kolejki oczekujących i będzie mogło się zalogować dopiero po zatwierdzeniu przez administratora / egzaminatora.
+          </div>
           <div class="form-group">
             <label for="regCenterName">Nazwa ośrodka / szkoły *</label>
             <input type="text" id="regCenterName" />
@@ -2064,7 +2089,7 @@
         <button type="submit" id="registerSubmitBtn" class="btn-success" style="justify-content:center; padding:0.75rem; font-size:0.95rem;">
           Utwórz nowe konto
         </button>
-        <p class="auth-footer-note">Rejestracja egzaminatora lub ośrodka egzaminacyjnego</p>
+        <p class="auth-footer-note">Rejestracja egzaminatora lub wniosku konta ośrodka</p>
       </form>
     </div>
   </div>
@@ -2537,8 +2562,14 @@
     const resetSessionBtn = document.getElementById("resetSessionBtn");
     const sessionProgressFill = document.getElementById("sessionProgressFill");
 
+    function isCenterApproved(center) {
+      if (!center) return false;
+      if (center.pendingApproval === true || center.approved === false) return false;
+      return true;
+    }
+
     function isAnyUserLoggedIn() {
-      return Boolean(isLoggedIn || loggedCandidate || loggedCenter);
+      return Boolean(isLoggedIn || loggedCandidate || (loggedCenter && isCenterApproved(loggedCenter)));
     }
 
     function loadLocalList(key) {
@@ -2631,6 +2662,10 @@
 
     function getAllCenters() {
       return mergeUniqueById(firestoreCenters, localCenters);
+    }
+
+    function getApprovedCenters() {
+      return getAllCenters().filter(isCenterApproved);
     }
 
     function getAllStaff() {
@@ -2883,7 +2918,7 @@
 
     // ==================== KADRA ====================
     function populateStaffCentersSelect(preferredCenterName = "") {
-      const centers = getAllCenters();
+      const centers = getApprovedCenters();
       const optionsHtml = [
         `<option value="">— Brak przypisanego ośrodka —</option>`,
         ...centers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`)
@@ -3288,13 +3323,13 @@
     });
 
     function renderCkeSelectsAndLists() {
-      const centers = getAllCenters();
+      const centers = getApprovedCenters();
       const sessions = getAllSessions();
       const candidates = getAllCandidates();
 
       const prevCandCenter = candCenterSelect.value;
       candCenterSelect.innerHTML = [
-        `<option value="">— Wybierz placówkę / ośrodek —</option>`,
+        `<option value="">— Wybierz zatwierdzoną placówkę / ośrodek —</option>`,
         ...centers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
       ].join("");
       if (prevCandCenter && centers.some(c => c.id === prevCandCenter)) candCenterSelect.value = prevCandCenter;
@@ -3308,7 +3343,7 @@
 
       const prevSessCenter = sessionCenterSelect.value;
       sessionCenterSelect.innerHTML = [
-        `<option value="">— Wybierz ośrodek egzaminacyjny —</option>`,
+        `<option value="">— Wybierz zatwierdzony ośrodek egzaminacyjny —</option>`,
         ...centers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
       ].join("");
       if (prevSessCenter && centers.some(c => c.id === prevSessCenter)) sessionCenterSelect.value = prevSessCenter;
@@ -3335,14 +3370,14 @@
     function resetCenterForm() {
       editingCenterId = null;
       createCenterForm.reset();
-      centerFormTitle.textContent = "🏫 Rejestrowanie i edycja placówek / szkół";
-      saveCenterBtn.textContent = "➕ Zarejestruj placówkę / ośrodek";
+      centerFormTitle.textContent = "🏫 Rejestrowanie, akceptacja i edycja placówek / szkół";
+      saveCenterBtn.textContent = "➕ Zarejestruj i zatwierdź ośrodek";
       cancelEditCenterBtn.style.display = "none";
     }
 
     cancelEditCenterBtn.addEventListener("click", resetCenterForm);
 
-    async function registerOrUpdateCenterRecord({ name, login, password, targetId = null }) {
+    async function registerOrUpdateCenterRecord({ name, login, password, targetId = null, pendingApproval = false }) {
       const trimmedName = String(name || "").trim();
       const trimmedLogin = String(login || "").trim();
       const trimmedPass = String(password || "").trim();
@@ -3350,12 +3385,15 @@
 
       if (targetId) {
         const existing = getAllCenters().find(c => c.id === targetId);
+        const approvedFlag = existing ? isCenterApproved(existing) : !pendingApproval;
         const updated = {
           ...(existing || {}),
           id: targetId,
           name: trimmedName,
           login: trimmedLogin,
-          password: trimmedPass
+          password: trimmedPass,
+          approved: approvedFlag,
+          pendingApproval: !approvedFlag
         };
 
         localCenters = localCenters.map(c => c.id === targetId ? updated : c);
@@ -3366,7 +3404,9 @@
           await updateDoc(doc(db, "egzamin_placowki", targetId), {
             name: trimmedName,
             login: trimmedLogin,
-            password: trimmedPass
+            password: trimmedPass,
+            approved: approvedFlag,
+            pendingApproval: !approvedFlag
           });
         } catch {
           // ignore
@@ -3377,6 +3417,7 @@
         return updated;
       }
 
+      const approvedFlag = !pendingApproval;
       const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
       const entry = {
         id: `center_${Date.now()}_${generateRandomDigits(3)}`,
@@ -3384,6 +3425,8 @@
         name: trimmedName,
         login: trimmedLogin,
         password: trimmedPass,
+        approved: approvedFlag,
+        pendingApproval: !approvedFlag,
         evaluators: []
       };
 
@@ -3392,6 +3435,8 @@
           name: trimmedName,
           login: trimmedLogin,
           password: trimmedPass,
+          approved: approvedFlag,
+          pendingApproval: !approvedFlag,
           evaluators: [],
           clientNonce,
           createdAt: serverTimestamp()
@@ -3406,6 +3451,26 @@
       }
     }
 
+    window.approveCenterAccount = async (centerId) => {
+      const center = getAllCenters().find(c => c.id === centerId);
+      if (!center) return;
+
+      const patch = { approved: true, pendingApproval: false };
+      localCenters = localCenters.map(c => c.id === centerId ? { ...c, ...patch } : c);
+      firestoreCenters = firestoreCenters.map(c => c.id === centerId ? { ...c, ...patch } : c);
+      saveLocalList(LOCAL_CENTER_KEY, localCenters);
+
+      try {
+        await updateDoc(doc(db, "egzamin_placowki", centerId), patch);
+      } catch {
+        // ignore
+      }
+
+      renderCkeSelectsAndLists();
+      updateCandidateBanner();
+      showToast(`Zatwierdzono konto ośrodka: ${center.name}`);
+    };
+
     createCenterForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const wasEditing = Boolean(editingCenterId);
@@ -3413,11 +3478,12 @@
         name: centerNameInput.value,
         login: centerLoginInput.value,
         password: centerPassInput.value,
-        targetId: editingCenterId
+        targetId: editingCenterId,
+        pendingApproval: false
       });
       if (result) {
         resetCenterForm();
-        showToast(wasEditing ? `Zaktualizowano placówkę: ${result.name}` : `Zarejestrowano placówkę: ${result.name}`);
+        showToast(wasEditing ? `Zaktualizowano placówkę: ${result.name}` : `Zarejestrowano i zatwierdzono placówkę: ${result.name}`);
       }
     });
 
@@ -3467,6 +3533,11 @@
         return;
       }
       centersListGrid.innerHTML = list.map(c => {
+        const approved = isCenterApproved(c);
+        const statusBadge = approved
+          ? `<span class="badge badge-account">✓ Zatwierdzony</span>`
+          : `<span class="badge badge-pending">⏳ Oczekuje na potwierdzenie egzaminatora</span>`;
+
         const staffEntries = getStaffEntriesForCenter(c);
         const staffHtml = staffEntries.length
           ? `<div class="center-staff-list">${staffEntries.map(st => {
@@ -3477,9 +3548,16 @@
             }).join("")}</div>`
           : `<span style="color:var(--text-muted); font-size:0.8rem;">Brak przypisanej kadry</span>`;
 
+        const approveBtnHtml = !approved && isLoggedIn
+          ? `<button type="button" class="btn-success" style="padding:0.3rem 0.65rem; font-size:0.76rem;" onclick="approveCenterAccount('${escapeHtml(c.id)}')">✓ Zatwierdź konto</button>`
+          : "";
+
         return `
-          <div class="candidate-card">
-            <strong>${escapeHtml(c.name)}</strong>
+          <div class="candidate-card ${!approved ? "pending-card" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.4rem; flex-wrap:wrap;">
+              <strong>${escapeHtml(c.name)}</strong>
+              ${statusBadge}
+            </div>
             <span>Login ośrodka: <strong>${escapeHtml(c.login)}</strong></span>
             <span>Hasło ośrodka: <strong>${escapeHtml(c.password)}</strong></span>
             <div>
@@ -3487,6 +3565,7 @@
               ${staffHtml}
             </div>
             <div class="card-crud-actions">
+              ${approveBtnHtml}
               <button type="button" class="btn-glass" style="padding:0.3rem 0.6rem; font-size:0.76rem;" onclick="startEditCenter('${escapeHtml(c.id)}')">✏️ Edytuj</button>
               <button type="button" class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.76rem;" onclick="deleteCenter('${escapeHtml(c.id)}')">🗑️ Usuń</button>
             </div>
@@ -3519,7 +3598,7 @@
       const sessionId = candSessionSelect.value;
       if (!login || !password) return;
 
-      const centerObj = getAllCenters().find(c => c.id === centerId);
+      const centerObj = getApprovedCenters().find(c => c.id === centerId);
       const wasEditing = Boolean(editingCandidateId);
 
       const dataObj = {
@@ -3664,7 +3743,7 @@
       const candidateId = sessionCandidateSelect.value;
       const count = parseInt(sessionQuestionsCountInput.value, 10) || 1;
 
-      const centerObj = getAllCenters().find(c => c.id === centerId);
+      const centerObj = getApprovedCenters().find(c => c.id === centerId);
       const candObj = getAllCandidates().find(c => c.id === candidateId);
 
       if (editingSessionId) {
@@ -3851,7 +3930,7 @@
 
     function updateCandidateBanner() {
       if (loggedCandidate) {
-        const center = getAllCenters().find(c => c.id === loggedCandidate.centerId);
+        const center = getApprovedCenters().find(c => c.id === loggedCandidate.centerId);
         const centerLabel = center?.name || loggedCandidate.centerName || "Brak przypisanego ośrodka";
         const sess = getAssignedSessionForCandidate(loggedCandidate);
 
@@ -3862,8 +3941,8 @@
           ? `Przypisana sesja: ${sess.title} (${(sess.questions || []).length} pytań)`
           : "Przypisana sesja: brak przypisanej sesji.";
         startAssignedSessionBtn.style.display = sess ? "inline-flex" : "none";
-      } else if (loggedCenter) {
-        const centerRecord = getAllCenters().find(c => c.id === loggedCenter.id) || loggedCenter;
+      } else if (loggedCenter && isCenterApproved(loggedCenter)) {
+        const centerRecord = getApprovedCenters().find(c => c.id === loggedCenter.id) || loggedCenter;
         const staffNames = getStaffEntriesForCenter(centerRecord).map(x => x.name);
         candidateBannerCard.classList.add("visible");
         candidateBannerTitle.textContent = `Ośrodek egzaminacyjny: ${centerRecord.name}`;
@@ -4878,6 +4957,9 @@
       document.getElementById("regCenterName").required = isCenter;
       document.getElementById("regCenterLogin").required = isCenter;
       document.getElementById("regCenterPass").required = isCenter;
+      registerSubmitBtn.textContent = isCenter
+        ? "Wyślij wniosek o akceptację ośrodka"
+        : "Utwórz nowe konto";
     }
 
     regRoleSelect.addEventListener("change", syncRegisterRoleFields);
@@ -4905,11 +4987,11 @@
       } else if (mode === "center") {
         authIconBadge.textContent = "🏫";
         modalTitle.textContent = "Logowanie ośrodka";
-        modalSubtitle.textContent = "Zaloguj się na konto ośrodka / placówki egzaminacyjnej.";
+        modalSubtitle.textContent = "Zaloguj się na zatwierdzone konto ośrodka egzaminacyjnego.";
       } else if (mode === "register") {
         authIconBadge.textContent = "📝";
         modalTitle.textContent = "Rejestracja";
-        modalSubtitle.textContent = "Załóż konto egzaminatora lub ośrodka egzaminacyjnego.";
+        modalSubtitle.textContent = "Załóż konto egzaminatora lub wyślij wniosek dla ośrodka.";
         syncRegisterRoleFields();
       } else {
         authIconBadge.textContent = "🔐";
@@ -4933,7 +5015,7 @@
         openRegisterScreenBtn.style.display = "none";
         logoutBtn.style.display = "inline-flex";
         renderCkeSelectsAndLists();
-      } else if (loggedCenter) {
+      } else if (loggedCenter && isCenterApproved(loggedCenter)) {
         adminPanel.classList.add("active");
         setAdminSection("cke");
         adminStatusBadge.style.display = "inline-flex";
@@ -4950,6 +5032,7 @@
         openRegisterScreenBtn.style.display = "none";
         logoutBtn.style.display = "inline-flex";
       } else {
+        loggedCenter = null;
         resetFormMode();
         adminPanel.classList.remove("active");
         adminStatusBadge.style.display = anySession ? "inline-flex" : "none";
@@ -5050,10 +5133,18 @@
         return;
       }
 
+      if (!isCenterApproved(match)) {
+        centerLoginError.textContent = "Konto tego ośrodka oczekuje na potwierdzenie przez administratora / egzaminatora.";
+        centerLoginError.style.display = "block";
+        return;
+      }
+
       loggedCenter = {
         id: match.id,
         name: match.name,
         login: match.login,
+        approved: true,
+        pendingApproval: false,
         evaluators: match.evaluators || []
       };
       loggedCandidate = null;
@@ -5072,27 +5163,36 @@
         const cLogin = document.getElementById("regCenterLogin").value.trim();
         const cPass = document.getElementById("regCenterPass").value.trim();
 
+        const loginTaken = getAllCenters().some(
+          c => (c.login || "").trim().toLowerCase() === cLogin.toLowerCase()
+        );
+        if (loginTaken) {
+          registerError.textContent = "Konto ośrodka z tym loginem już istnieje lub oczekuje na weryfikację.";
+          registerError.style.display = "block";
+          return;
+        }
+
         const createdCenter = await registerOrUpdateCenterRecord({
           name: cName,
           login: cLogin,
-          password: cPass
+          password: cPass,
+          pendingApproval: true
         });
         if (!createdCenter) {
           registerError.textContent = "Wypełnij nazwę, login i hasło ośrodka.";
           registerError.style.display = "block";
           return;
         }
-        loggedCenter = {
-          id: createdCenter.id,
-          name: createdCenter.name,
-          login: createdCenter.login,
-          evaluators: createdCenter.evaluators || []
-        };
-        loggedCandidate = null;
-        refreshAuthHeaderUI();
+
         closeFloatingModal(authModal);
         registerScreenForm.reset();
-        showToast(`Zarejestrowano i zalogowano ośrodek: ${createdCenter.name}`);
+        openFloatingNotice(
+          "⏳ Wniosek o konto ośrodka wysłany",
+          `
+            <p>Konto ośrodka <strong>${escapeHtml(createdCenter.name)}</strong> (login: <strong>${escapeHtml(createdCenter.login)}</strong>) zostało utworzone ze statusem <strong>oczekującego na akceptację</strong>.</p>
+            <p style="font-size:0.84rem; color:var(--text-muted);">Logowanie będzie aktywne dopiero po potwierdzeniu przez administratora / egzaminatora.</p>
+          `
+        );
         return;
       }
 
@@ -5574,7 +5674,7 @@
         randomDigits,
         candidateLogin: loggedCandidate?.login || "gosciowy",
         candidateName: loggedCandidate?.name || loggedCandidate?.login || auth.currentUser?.email || "Zdający",
-        centerName: loggedCandidate?.centerName || loggedCenter?.name || "",
+        centerName: loggedCandidate?.centerName || (loggedCenter && isCenterApproved(loggedCenter) ? loggedCenter.name : ""),
         qualificationLabel: label,
         maxPoints: maxPts,
         passPoints: passPts,
@@ -5693,8 +5793,6 @@
 
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value.trim();
-      isRandomMode = false;
-      resetViewBtn.style.display = "none";
       renderQuestions();
     });
 
@@ -5705,45 +5803,30 @@
     });
 
     randomTestBtn.addEventListener("click", () => {
-      const requestedCount = parseInt(randomCountInput.value, 10);
-      if (Number.isNaN(requestedCount) || requestedCount < 1) {
-        showToast("Podaj liczbę pytań (minimum 1).");
-        randomCountInput.focus();
-        return;
-      }
-
-      let pool = getBasePoolForSelection();
-      if (searchQuery) {
-        const term = searchQuery.toLowerCase();
-        pool = pool.filter(item =>
-          (item.text && item.text.toLowerCase().includes(term)) ||
-          (item.qualification && item.qualification.toLowerCase().includes(term)) ||
-          (item.code && item.code.toLowerCase().includes(term))
-        );
-      }
-
+      const pool = getBasePoolForSelection();
       if (pool.length === 0) {
-        showToast("Brak pytań do wylosowania.");
+        showToast("Brak pytań do wylosowania w wybranej kwalifikacji.");
         return;
       }
-
-      const finalCount = Math.min(requestedCount, pool.length);
-      randomCountInput.value = finalCount;
-
-      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, finalCount);
-      randomSubset = shuffled;
-      examQuestionIds = shuffled.map(x => x.id);
+      const desired = Math.min(Math.max(1, parseInt(randomCountInput.value, 10) || 1), pool.length);
+      randomSubset = [...pool].sort(() => Math.random() - 0.5).slice(0, desired);
+      examQuestionIds = randomSubset.map(x => x.id);
+      isSessionExamMode = false;
       isRandomMode = true;
+      showOnlyWrong = false;
+      onlyWrongBtn.classList.remove("active-filter");
       resetViewBtn.style.display = "inline-flex";
       syncWorkspaceVisibility();
       renderQuestions();
-      showToast(`Wylosowano ${finalCount} ${finalCount === 1 ? "pytanie" : "pytań"}.`);
+      showToast(`Wylosowano ${randomSubset.length} pytań.`);
     });
 
     resetViewBtn.addEventListener("click", () => {
-      if (isExamActive) finishExam(false);
+      stopExamTimer();
+      isExamActive = false;
       isSessionExamMode = false;
       isRandomMode = false;
+      randomSubset = [];
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
       resetViewBtn.style.display = "none";
@@ -5752,24 +5835,28 @@
     });
 
     resetSessionBtn.addEventListener("click", () => {
+      stopExamTimer();
+      isExamActive = false;
+      isSessionExamMode = false;
+      isRandomMode = false;
+      randomSubset = [];
       answeredMap.clear();
       wrongIds.clear();
       scoreCorrect = 0;
       scoreTotal = 0;
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
+      resetViewBtn.style.display = "none";
       examSummaryCard.classList.remove("visible");
-      updateStats();
+      syncWorkspaceVisibility();
       renderQuestions();
       showToast("Sesja została wyzerowana.");
     });
 
-    // Start bez sztywnych danych
     renderCategoryControls();
-    renderQualificationsPicker();
+    updateStats();
+    refreshAuthHeaderUI();
     renderCkeSelectsAndLists();
-    updateCandidateBanner();
-    syncWorkspaceVisibility();
     renderPublicResultFromHash();
   </script>
 </body>
