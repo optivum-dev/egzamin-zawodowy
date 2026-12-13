@@ -1591,12 +1591,13 @@
           </div>
 
           <div class="form-group">
-            <label for="qQualification">Kwalifikacja *</label>
+            <label for="qQualification">Wybierz kwalifikację z listy *</label>
             <div class="field-with-action">
-              <input type="text" id="qQualification" list="qualificationsDatalist" placeholder="Wybierz kwalifikację lub wpisz nową..." required />
-              <button type="button" id="quickAddSectionBtn" class="btn-glass mini-add-btn" title="Dodaj nową kwalifikację">+</button>
+              <select id="qQualification" required>
+                <option value="">— Wybierz kwalifikację z listy —</option>
+              </select>
+              <button type="button" id="quickAddSectionBtn" class="btn-glass mini-add-btn" title="Dodaj nową kwalifikację do listy">+</button>
             </div>
-            <datalist id="qualificationsDatalist"></datalist>
           </div>
 
           <div class="form-group full">
@@ -1671,7 +1672,7 @@
           <button type="button" class="subnav-btn btn-glass" data-cke-screen="ckeGradingScreen">📝 Ocenianie</button>
         </div>
 
-        <!-- EKRAN 0: KADRA (NAUCZYCIELE I EGZAMINATORZY) + KONTA + PRZYPISYWANIE SESJI -->
+        <!-- EKRAN 0: KADRA -->
         <div id="ckeStaffScreen" class="cke-subscreen active">
           <div class="examiner-section-box">
             <div class="active-qual-banner" style="margin-bottom:0.5rem; padding-bottom:0.5rem;">
@@ -1726,7 +1727,7 @@
           </div>
         </div>
 
-        <!-- EKRAN 1: ZAKŁADANIE I EDYCJA KONT ZDĄJĄCYCH -->
+        <!-- EKRAN 1: KONTA ZDĄJĄCYCH -->
         <div id="ckeAccountsScreen" class="cke-subscreen">
           <div class="examiner-section-box">
             <div class="active-qual-banner" style="margin-bottom:0.5rem; padding-bottom:0.5rem;">
@@ -1770,7 +1771,7 @@
           </div>
         </div>
 
-        <!-- EKRAN 2: PLACÓWKI / SZKOŁY, KONTO OŚRODKA ORAZ LISTA KADRY -->
+        <!-- EKRAN 2: PLACÓWKI / SZKOŁY -->
         <div id="ckeCentersScreen" class="cke-subscreen">
           <div class="examiner-section-box">
             <div class="active-qual-banner" style="margin-bottom:0.5rem; padding-bottom:0.5rem;">
@@ -1806,7 +1807,7 @@
           </div>
         </div>
 
-        <!-- EKRAN 3: TWORZENIE I EDYCJA SESJI ORAZ LOSOWANIE PYTAŃ DO BAZY -->
+        <!-- EKRAN 3: SESJE EGZAMINACYJNE -->
         <div id="ckeSessionsScreen" class="cke-subscreen">
           <div class="examiner-section-box">
             <div class="active-qual-banner" style="margin-bottom:0.5rem; padding-bottom:0.5rem;">
@@ -1941,7 +1942,7 @@
 
   </main>
 
-  <!-- PŁYWAJĄCE OKNO 1: LOGOWANIE (EGZAMINATOR / ZDĄJĄCY / OŚRODEK) ORAZ REJESTRACJA -->
+  <!-- PŁYWAJĄCE OKNO 1: LOGOWANIE I REJESTRACJA -->
   <div id="authModal" class="modal-backdrop">
     <div class="modal-box" id="authModalBox">
       <div class="modal-header" data-drag-box="authModalBox">
@@ -2115,7 +2116,7 @@
     </div>
   </div>
 
-  <!-- PŁYWAJĄCE OKNO 3: DODAWANIE / EDYCJA NAUCZYCIELA LUB EGZAMINATORA + GENERATOR LOGINU I HASŁA -->
+  <!-- PŁYWAJĄCE OKNO 3: DODAWANIE / EDYCJA NAUCZYCIELA LUB EGZAMINATORA -->
   <div id="staffFloatingModal" class="modal-backdrop">
     <div class="modal-box floating-wide" id="staffFloatingBox">
       <div class="modal-header" data-drag-box="staffFloatingBox">
@@ -2176,7 +2177,7 @@
     </div>
   </div>
 
-  <!-- PŁYWAJĄCE OKNO 4: PRZYPISYWANIE SESJI DLA WYBRANYCH UŻYTKOWNIKÓW -->
+  <!-- PŁYWAJĄCE OKNO 4: PRZYPISYWANIE SESJI -->
   <div id="assignSessionFloatingModal" class="modal-backdrop">
     <div class="modal-box floating-wide" id="assignSessionBox">
       <div class="modal-header" data-drag-box="assignSessionBox">
@@ -2214,7 +2215,7 @@
     </div>
   </div>
 
-  <!-- PŁYWAJĄCE OKNO 5: POWIADOMIENIE / SZCZEGÓŁY KONTA -->
+  <!-- PŁYWAJĄCE OKNO 5: POWIADOMIENIE -->
   <div id="floatingNoticeBackdrop" class="modal-backdrop">
     <div class="modal-box floating-compact" id="floatingNoticeBox">
       <div class="modal-header" data-drag-box="floatingNoticeBox">
@@ -2287,6 +2288,13 @@
       { id: "technik-informatyk", label: "Technik Informatyk" },
       { id: "technik-programista", label: "Technik Programista" },
       { id: "technik-teleinformatyk", label: "Technik Teleinformatyk" }
+    ];
+
+    const DEFAULT_QUALIFICATIONS = [
+      { name: "INF.02 - Administracja i eksploatacja systemów, urządzeń i sieci", category: "technik-informatyk" },
+      { name: "INF.03 - Tworzenie i administrowanie stronami i bazami danych", category: "technik-informatyk" },
+      { name: "INF.04 - Projektowanie, programowanie i testowanie aplikacji", category: "technik-programista" },
+      { name: "INF.07 - Administrowanie szerokopasmowymi i szkieletowymi sieciami", category: "technik-teleinformatyk" }
     ];
 
     const LOCAL_CAT_KEY = "egzamin_it_custom_categories_v3";
@@ -2473,8 +2481,7 @@
     const quickAddSectionBtn = document.getElementById("quickAddSectionBtn");
     const customSectionsList = document.getElementById("customSectionsList");
     const qCategorySelect = document.getElementById("qCategory");
-    const qQualificationInput = document.getElementById("qQualification");
-    const qualificationsDatalist = document.getElementById("qualificationsDatalist");
+    const qQualificationSelect = document.getElementById("qQualification");
     const dynamicCategoryStats = document.getElementById("dynamicCategoryStats");
 
     const questionsContainer = document.getElementById("questionsContainer");
@@ -2740,6 +2747,12 @@
 
     function getAllSections() {
       const map = new Map();
+      for (const defSec of DEFAULT_QUALIFICATIONS) {
+        map.set(defSec.name.toLowerCase(), {
+          name: defSec.name,
+          category: defSec.category
+        });
+      }
       const normalizedLocal = localSections.map((item, idx) =>
         typeof item === "string"
           ? { id: `sec_${idx}_${item}`, name: item, category: "technik-informatyk" }
@@ -2900,7 +2913,7 @@
       });
     });
 
-    // ==================== KADRA: NAUCZYCIELE I EGZAMINATORZY ====================
+    // ==================== KADRA ====================
     function populateStaffCentersSelect(preferredCenterName = "") {
       const centers = getAllCenters();
       const optionsHtml = centers.length
@@ -4124,7 +4137,36 @@
       showToast("Usunięto arkusz egzaminacyjny.");
     });
 
-    // ==================== KIERUNKI I KWALIFIKACJE ====================
+    // ==================== KIERUNKI I LISTA KWALIFIKACJI ====================
+    function populateQualificationDropdown(preferredValue = "") {
+      const sections = getAllSections();
+      const targetVal = preferredValue || qQualificationSelect.value;
+
+      qQualificationSelect.innerHTML = [
+        `<option value="">— Wybierz kwalifikację z listy —</option>`,
+        ...sections.map(sec => {
+          const catLabel = getCategoryMeta(sec.category).label;
+          return `<option value="${escapeHtml(sec.name)}">${escapeHtml(sec.name)} (${escapeHtml(catLabel)})</option>`;
+        })
+      ].join("");
+
+      if (targetVal) {
+        const exists = Array.from(qQualificationSelect.options).some(
+          opt => opt.value.toLowerCase() === targetVal.toLowerCase()
+        );
+        if (!exists) {
+          const opt = document.createElement("option");
+          opt.value = targetVal;
+          opt.textContent = targetVal;
+          qQualificationSelect.appendChild(opt);
+        }
+        const matched = Array.from(qQualificationSelect.options).find(
+          opt => opt.value.toLowerCase() === targetVal.toLowerCase()
+        );
+        if (matched) qQualificationSelect.value = matched.value;
+      }
+    }
+
     function renderCategoryControls() {
       const categories = getAllCategories();
       const currentSelectVal = qCategorySelect.value;
@@ -4148,10 +4190,7 @@
         )
       ].join("");
 
-      const sections = getAllSections();
-      qualificationsDatalist.innerHTML = sections.map(sec =>
-        `<option value="${escapeHtml(sec.name)}"></option>`
-      ).join("");
+      populateQualificationDropdown();
 
       customCategoriesList.innerHTML = categories.map(cat => {
         const isDefault = DEFAULT_CATEGORIES.some(d => d.id === cat.id);
@@ -4164,6 +4203,7 @@
         `;
       }).join("");
 
+      const sections = getAllSections();
       customSectionsList.innerHTML = sections.length
         ? sections.map(sec => `
             <span class="taxonomy-chip">
@@ -4308,7 +4348,7 @@
       const chosenCat = categoryId || qCategorySelect.value || "technik-informatyk";
       const existing = getAllSections().find(s => s.name.toLowerCase() === trimmed.toLowerCase());
       if (existing) {
-        qQualificationInput.value = existing.name;
+        populateQualificationDropdown(existing.name);
         return existing.name;
       }
 
@@ -4329,7 +4369,7 @@
 
       renderCategoryControls();
       if (!isAnyUserLoggedIn()) renderQualificationsPicker();
-      qQualificationInput.value = trimmed;
+      populateQualificationDropdown(trimmed);
       return trimmed;
     }
 
@@ -4371,10 +4411,10 @@
     });
 
     quickAddSectionBtn.addEventListener("click", async () => {
-      const name = prompt("Podaj nazwę nowej kwalifikacji:");
+      const name = prompt("Podaj nazwę nowej kwalifikacji, aby dodać ją do listy:");
       if (name) {
         const createdName = await createSection(name, qCategorySelect.value);
-        if (createdName) showToast(`Dodano kwalifikację: ${createdName}`);
+        if (createdName) showToast(`Dodano kwalifikację do listy: ${createdName}`);
       }
     });
 
@@ -4669,7 +4709,7 @@
       editingQuestionId = id;
       renderCategoryControls();
       qCategorySelect.value = qItem.category || "technik-informatyk";
-      qQualificationInput.value = qItem.qualification || "";
+      populateQualificationDropdown(qItem.qualification || "");
       document.getElementById("qText").value = qItem.text || "";
       document.getElementById("qCode").value = qItem.code || "";
       document.getElementById("optA").value = qItem.options?.A || "";
@@ -5040,14 +5080,16 @@
       e.preventDefault();
       if (!isLoggedIn) return;
 
+      const chosenCat = qCategorySelect.value;
+      const chosenQual = qQualificationSelect.value.trim();
+      if (!chosenQual) {
+        showToast("Wybierz kwalifikację z listy.");
+        qQualificationSelect.focus();
+        return;
+      }
+
       saveQuestionBtn.disabled = true;
       saveQuestionBtn.textContent = "Zapisywanie...";
-
-      const chosenCat = qCategorySelect.value;
-      const chosenQual = qQualificationInput.value.trim();
-      if (chosenQual) {
-        await createSection(chosenQual, chosenCat);
-      }
 
       const payload = {
         category: chosenCat,
