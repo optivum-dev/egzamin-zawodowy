@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baza Pytań Egzaminacyjnych IT | INF.02 / INF.03 / INF.04 / Teleinformatyk</title>
+  <title>Baza Pytań Egzaminacyjnych IT</title>
   <style>
     :root {
       --bg-base: #070b14;
@@ -1205,7 +1205,6 @@
       font-weight: 600;
     }
 
-    /* PŁYWAJĄCE OKNA (FLOATING MODALS) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1510,7 +1509,7 @@
         </div>
         <div class="result-metric">
           <div class="result-metric-label">Punkty (próg 50%)</div>
-          <div id="resPointsRatio" class="result-metric-value" style="color:#7dd3fc;">0 / 40</div>
+          <div id="resPointsRatio" class="result-metric-value" style="color:#7dd3fc;">0 / 0</div>
         </div>
         <div class="result-metric">
           <div class="result-metric-label">Wynik procentowy</div>
@@ -1563,18 +1562,18 @@
       <div id="adminBaseSection">
         <div class="taxonomy-manager">
           <div class="taxonomy-box">
-            <label for="newCategoryName">Dodawanie / edycja kierunku kształcenia</label>
+            <label for="newCategoryName">Dodawanie kierunku kształcenia</label>
             <div class="taxonomy-inline-form">
-              <input type="text" id="newCategoryName" placeholder="np. Technik Mechatronik" />
+              <input type="text" id="newCategoryName" placeholder="Wpisz nazwę kierunku..." />
               <button type="button" id="addCategoryManualBtn" class="btn-primary">+ Dodaj kierunek</button>
             </div>
             <div id="customCategoriesList" class="taxonomy-chips"></div>
           </div>
 
           <div class="taxonomy-box">
-            <label for="newSectionName">Dodawanie / edycja kwalifikacji</label>
+            <label for="newSectionName">Dodawanie kwalifikacji</label>
             <div class="taxonomy-inline-form">
-              <input type="text" id="newSectionName" placeholder="np. INF.04 - Projektowanie aplikacji" />
+              <input type="text" id="newSectionName" placeholder="Wpisz nazwę kwalifikacji..." />
               <button type="button" id="addSectionManualBtn" class="btn-success">+ Dodaj kwalifikację</button>
             </div>
             <div id="customSectionsList" class="taxonomy-chips"></div>
@@ -1679,7 +1678,7 @@
               <div>
                 <h3 style="font-size:1.05rem; color:#7dd3fc;">👩‍🏫 Kadra ośrodka — nauczyciele i egzaminatorzy</h3>
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;">
-                  Każdy dodany nauczyciel lub egzaminator ma od razu założone konto, przypisany ośrodek oraz wygenerowany login i hasło.
+                  Dodawaj, edytuj i usuwaj konta nauczycieli oraz egzaminatorów przypisane do ośrodków.
                 </p>
               </div>
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -1703,7 +1702,7 @@
                   <option value="ALL">Wszystkie ośrodki</option>
                 </select>
               </div>
-              <span style="font-size:0.8rem; color:var(--text-muted);">Zaznacz osoby, aby przypisać sesję w pływającym oknie</span>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Zaznacz osoby, aby przypisać sesję</span>
             </div>
 
             <div class="staff-table-wrap">
@@ -1741,22 +1740,22 @@
             <form id="createCandidateForm" class="admin-grid" style="margin-top:0.85rem;">
               <div class="form-group">
                 <label for="candLoginInput">Login zdającego *</label>
-                <input type="text" id="candLoginInput" placeholder="np. zdajacy01" required />
+                <input type="text" id="candLoginInput" required />
               </div>
               <div class="form-group">
                 <label for="candPassInput">Hasło zdającego *</label>
                 <div class="field-with-action">
-                  <input type="text" id="candPassInput" placeholder="Wygeneruj lub wpisz hasło" required />
+                  <input type="text" id="candPassInput" required />
                   <button type="button" id="generateCandPassBtn" class="btn-glass mini-add-btn">🎲 Losuj</button>
                 </div>
               </div>
               <div class="form-group">
                 <label for="candNameInput">Imię i nazwisko zdającego *</label>
-                <input type="text" id="candNameInput" placeholder="np. Jan Kowalski" required />
+                <input type="text" id="candNameInput" required />
               </div>
               <div class="form-group">
-                <label for="candCenterSelect">Placówka / Ośrodek egzaminacyjny *</label>
-                <select id="candCenterSelect" required></select>
+                <label for="candCenterSelect">Placówka / Ośrodek egzaminacyjny</label>
+                <select id="candCenterSelect"></select>
               </div>
               <div class="form-group">
                 <label for="candSessionSelect">Przypisana sesja egzaminacyjna</label>
@@ -1779,22 +1778,22 @@
               <button type="button" id="cancelEditCenterBtn" class="btn-glass" style="display:none; padding:0.32rem 0.7rem; font-size:0.8rem;">Anuluj edycję ośrodka</button>
             </div>
             <p style="font-size:0.82rem; color:var(--text-muted);">
-              Rejestruj, edytuj i usuwaj placówki/ośrodki egzaminacyjne oraz przeglądaj przypisanych egzaminatorów i nauczycieli.
+              Rejestruj, edytuj i usuwaj placówki/ośrodki egzaminacyjne oraz przeglądaj przypisaną kadrę.
             </p>
 
             <form id="createCenterForm" class="admin-grid" style="margin-top:0.85rem;">
               <div class="form-group">
                 <label for="centerNameInput">Nazwa placówki / szkoły / ośrodka *</label>
-                <input type="text" id="centerNameInput" placeholder="np. Zespół Szkół Technicznych nr 1" required />
+                <input type="text" id="centerNameInput" required />
               </div>
               <div class="form-group">
                 <label for="centerLoginInput">Login ośrodka egzaminacyjnego *</label>
-                <input type="text" id="centerLoginInput" placeholder="np. osrodek_zst1" required />
+                <input type="text" id="centerLoginInput" required />
               </div>
               <div class="form-group">
                 <label for="centerPassInput">Hasło ośrodka egzaminacyjnego *</label>
                 <div class="field-with-action">
-                  <input type="text" id="centerPassInput" placeholder="Hasło do konta ośrodka" required />
+                  <input type="text" id="centerPassInput" required />
                   <button type="button" id="generateCenterPassBtn" class="btn-glass mini-add-btn">🎲 Losuj</button>
                 </div>
               </div>
@@ -1821,11 +1820,11 @@
             <form id="createSessionForm" class="admin-grid" style="margin-top:0.85rem;">
               <div class="form-group">
                 <label for="sessionTitleInput">Nazwa sesji egzaminacyjnej *</label>
-                <input type="text" id="sessionTitleInput" placeholder="np. Sesja INF.03 - Zima 2027" required />
+                <input type="text" id="sessionTitleInput" required />
               </div>
               <div class="form-group">
-                <label for="sessionCenterSelect">Ośrodek egzaminacyjny *</label>
-                <select id="sessionCenterSelect" required></select>
+                <label for="sessionCenterSelect">Ośrodek egzaminacyjny</label>
+                <select id="sessionCenterSelect"></select>
               </div>
               <div class="form-group">
                 <label for="sessionCandidateSelect">Przypisany zdający (opcjonalnie wszyscy w ośrodku)</label>
@@ -1833,7 +1832,7 @@
               </div>
               <div class="form-group">
                 <label for="sessionQuestionsCountInput">Liczba losowanych pytań dla sesji *</label>
-                <input type="number" id="sessionQuestionsCountInput" min="1" max="100" value="40" required />
+                <input type="number" id="sessionQuestionsCountInput" min="1" max="200" value="10" required />
               </div>
               <div class="form-group full" style="flex-direction:row; justify-content:flex-end;">
                 <button type="submit" id="saveSessionBtn" class="btn-success">🎲 Losuj pytania i zapisz sesję</button>
@@ -1849,7 +1848,7 @@
           <div class="examiner-section-box">
             <h3 style="font-size:1.05rem; color:#86efac;">📝 Ocenianie arkuszy sesji (próg 50%)</h3>
             <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;">
-              Wyświetlane są wyłącznie arkusze z przypisanych sesji egzaminacyjnych (bez wyników testów ze strony głównej).
+              Wyświetlane są wyłącznie arkusze z przypisanych sesji egzaminacyjnych.
             </p>
 
             <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; margin-top:0.85rem;">
@@ -1872,12 +1871,12 @@
         <div>
           <h1>Wybierz kwalifikację z bazy</h1>
           <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.25rem;">
-            Kliknij kafelek kwalifikacji (przed startem zapytam, czy test ma być na czas i ile minut), albo wylosuj 40 pytań bez czasu.
+            Kliknij kafelek kwalifikacji, aby skonfigurować test lub wylosuj zestaw pytań bez limitu czasu.
           </p>
         </div>
         <div class="picker-actions-right">
           <button type="button" id="random40NoTimerBtn" class="btn-primary">
-            🎲 Losuj 40 pytań (bez czasu)
+            🎲 Losuj zestaw (bez czasu)
           </button>
           <button type="button" id="openAllQualificationsBtn" class="btn-glass">
             Wszystkie pytania (<span id="pickerTotalCount">0</span>)
@@ -1914,7 +1913,7 @@
             <button type="button" id="onlyWrongBtn" class="btn-glass">❌ Tylko błędne (<span id="wrongCountSpan">0</span>)</button>
             <div class="random-group">
               <label for="randomCountInput">Liczba pytań:</label>
-              <input type="number" id="randomCountInput" class="random-count-input" min="1" max="500" value="40" />
+              <input type="number" id="randomCountInput" class="random-count-input" min="1" max="500" value="10" />
               <button type="button" id="randomTestBtn" class="btn-primary">🎲 Losuj test</button>
             </div>
             <button type="button" id="resetViewBtn" class="btn-glass" style="display:none;">Pełny zestaw</button>
@@ -1966,12 +1965,12 @@
       <form id="loginScreenForm" class="auth-screen active">
         <div class="form-group">
           <label for="loginEmail">Adres e-mail egzaminatora</label>
-          <input type="email" id="loginEmail" autocomplete="email" placeholder="egzaminator@szkola.pl" required />
+          <input type="email" id="loginEmail" autocomplete="email" required />
         </div>
         <div class="form-group">
           <label for="loginPassword">Hasło</label>
           <div class="password-input-wrap">
-            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Wpisz hasło..." required />
+            <input type="password" id="loginPassword" autocomplete="current-password" required />
             <button type="button" class="toggle-pass-btn" data-target="loginPassword" title="Pokaż / ukryj hasło">👁️</button>
           </div>
         </div>
@@ -1985,12 +1984,12 @@
       <form id="candidateLoginForm" class="auth-screen">
         <div class="form-group">
           <label for="candAuthLogin">Login zdającego</label>
-          <input type="text" id="candAuthLogin" autocomplete="username" placeholder="np. zdajacy01" required />
+          <input type="text" id="candAuthLogin" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label for="candAuthPassword">Hasło od egzaminatora</label>
           <div class="password-input-wrap">
-            <input type="password" id="candAuthPassword" autocomplete="current-password" placeholder="Wpisz hasło..." required />
+            <input type="password" id="candAuthPassword" autocomplete="current-password" required />
             <button type="button" class="toggle-pass-btn" data-target="candAuthPassword" title="Pokaż / ukryj hasło">👁️</button>
           </div>
         </div>
@@ -2004,12 +2003,12 @@
       <form id="centerLoginForm" class="auth-screen">
         <div class="form-group">
           <label for="centerAuthLogin">Login ośrodka egzaminacyjnego</label>
-          <input type="text" id="centerAuthLogin" autocomplete="username" placeholder="np. osrodek_zst1" required />
+          <input type="text" id="centerAuthLogin" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label for="centerAuthPassword">Hasło ośrodka</label>
           <div class="password-input-wrap">
-            <input type="password" id="centerAuthPassword" autocomplete="current-password" placeholder="Wpisz hasło ośrodka..." required />
+            <input type="password" id="centerAuthPassword" autocomplete="current-password" required />
             <button type="button" class="toggle-pass-btn" data-target="centerAuthPassword" title="Pokaż / ukryj hasło">👁️</button>
           </div>
         </div>
@@ -2031,16 +2030,16 @@
         <div id="regExaminerFields" style="display:flex; flex-direction:column; gap:0.95rem;">
           <div class="form-group">
             <label for="regName">Imię lub nazwa użytkownika (opcjonalnie)</label>
-            <input type="text" id="regName" autocomplete="name" placeholder="np. Kacper" />
+            <input type="text" id="regName" autocomplete="name" />
           </div>
           <div class="form-group">
             <label for="regEmail">Adres e-mail</label>
-            <input type="email" id="regEmail" autocomplete="email" placeholder="twoj@email.pl" />
+            <input type="email" id="regEmail" autocomplete="email" />
           </div>
           <div class="form-group">
             <label for="regPassword">Hasło (minimum 6 znaków)</label>
             <div class="password-input-wrap">
-              <input type="password" id="regPassword" autocomplete="new-password" placeholder="Utwórz silne hasło..." minlength="6" />
+              <input type="password" id="regPassword" autocomplete="new-password" minlength="6" />
               <button type="button" class="toggle-pass-btn" data-target="regPassword" title="Pokaż / ukryj hasło">👁️</button>
             </div>
           </div>
@@ -2049,15 +2048,15 @@
         <div id="regCenterFields" style="display:none; flex-direction:column; gap:0.95rem;">
           <div class="form-group">
             <label for="regCenterName">Nazwa ośrodka / szkoły *</label>
-            <input type="text" id="regCenterName" placeholder="np. Technikum Informatyczne nr 2" />
+            <input type="text" id="regCenterName" />
           </div>
           <div class="form-group">
             <label for="regCenterLogin">Login ośrodka *</label>
-            <input type="text" id="regCenterLogin" placeholder="np. osrodek_ti2" />
+            <input type="text" id="regCenterLogin" />
           </div>
           <div class="form-group">
             <label for="regCenterPass">Hasło ośrodka *</label>
-            <input type="text" id="regCenterPass" placeholder="Wpisz hasło ośrodka" />
+            <input type="text" id="regCenterPass" />
           </div>
         </div>
 
@@ -2106,7 +2105,7 @@
 
         <div class="form-group">
           <label for="examQuestionsCount">Liczba pytań w zestawie</label>
-          <input type="number" id="examQuestionsCount" min="1" max="200" value="40" required />
+          <input type="number" id="examQuestionsCount" min="1" max="500" value="10" required />
         </div>
 
         <button type="submit" class="btn-success" style="justify-content:center; padding:0.75rem; font-size:0.95rem;">
@@ -2134,11 +2133,11 @@
         <div class="admin-grid" style="margin-top:0;">
           <div class="form-group">
             <label for="staffFirstNameInput">Imię *</label>
-            <input type="text" id="staffFirstNameInput" placeholder="np. Anna" required />
+            <input type="text" id="staffFirstNameInput" required />
           </div>
           <div class="form-group">
             <label for="staffLastNameInput">Nazwisko *</label>
-            <input type="text" id="staffLastNameInput" placeholder="np. Kowalska" required />
+            <input type="text" id="staffLastNameInput" required />
           </div>
           <div class="form-group">
             <label for="staffRoleSelect">Rola (kadra ośrodka) *</label>
@@ -2148,7 +2147,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="staffCenterSelect">Przypisany ośrodek *</label>
+            <label for="staffCenterSelect">Przypisany ośrodek</label>
             <select id="staffCenterSelect"></select>
           </div>
 
@@ -2204,7 +2203,7 @@
 
         <div class="form-group">
           <label for="floatingSessionDateInput">Termin sesji</label>
-          <input type="date" id="floatingSessionDateInput" value="2027-01-20" />
+          <input type="date" id="floatingSessionDateInput" />
         </div>
 
         <div class="floating-footer-actions">
@@ -2272,6 +2271,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
     const questionsCol = collection(db, "egzamin_pytania");
     const categoriesCol = collection(db, "egzamin_kierunki");
     const sectionsCol = collection(db, "egzamin_dzialy");
@@ -2281,29 +2281,13 @@
     const sessionsCol = collection(db, "egzamin_sesje");
     const submissionsCol = collection(db, "egzamin_cke_arkusze");
 
-    const EXAM_MAX_POINTS = 40;
-    const EXAM_PASS_POINTS = 20;
-
-    const DEFAULT_CATEGORIES = [
-      { id: "technik-informatyk", label: "Technik Informatyk" },
-      { id: "technik-programista", label: "Technik Programista" },
-      { id: "technik-teleinformatyk", label: "Technik Teleinformatyk" }
-    ];
-
-    const DEFAULT_QUALIFICATIONS = [
-      { name: "INF.02 - Administracja i eksploatacja systemów, urządzeń i sieci", category: "technik-informatyk" },
-      { name: "INF.03 - Tworzenie i administrowanie stronami i bazami danych", category: "technik-informatyk" },
-      { name: "INF.04 - Projektowanie, programowanie i testowanie aplikacji", category: "technik-programista" },
-      { name: "INF.07 - Administrowanie szerokopasmowymi i szkieletowymi sieciami", category: "technik-teleinformatyk" }
-    ];
-
-    const LOCAL_CAT_KEY = "egzamin_it_custom_categories_v3";
-    const LOCAL_SEC_KEY = "egzamin_it_custom_sections_v3";
-    const LOCAL_CAND_KEY = "egzamin_it_candidates_v3";
-    const LOCAL_CENTER_KEY = "egzamin_it_centers_v3";
-    const LOCAL_STAFF_KEY = "egzamin_it_staff_v3";
-    const LOCAL_SESSION_KEY = "egzamin_it_sessions_v3";
-    const LOCAL_SUB_KEY = "egzamin_it_cke_submissions_v3";
+    const LOCAL_CAT_KEY = "egzamin_it_custom_categories_v4";
+    const LOCAL_SEC_KEY = "egzamin_it_custom_sections_v4";
+    const LOCAL_CAND_KEY = "egzamin_it_candidates_v4";
+    const LOCAL_CENTER_KEY = "egzamin_it_centers_v4";
+    const LOCAL_STAFF_KEY = "egzamin_it_staff_v4";
+    const LOCAL_SESSION_KEY = "egzamin_it_sessions_v4";
+    const LOCAL_SUB_KEY = "egzamin_it_cke_submissions_v4";
 
     let allQuestions = [];
     let visibleQuestions = [];
@@ -2727,9 +2711,6 @@
 
     function getAllCategories() {
       const map = new Map();
-      for (const item of DEFAULT_CATEGORIES) {
-        map.set(item.id, { id: item.id, label: item.label });
-      }
       const mergedCustom = mergeUniqueById(firestoreCategories, localCategories);
       for (const item of mergedCustom) {
         if (item?.id && item?.label) {
@@ -2747,15 +2728,9 @@
 
     function getAllSections() {
       const map = new Map();
-      for (const defSec of DEFAULT_QUALIFICATIONS) {
-        map.set(defSec.name.toLowerCase(), {
-          name: defSec.name,
-          category: defSec.category
-        });
-      }
       const normalizedLocal = localSections.map((item, idx) =>
         typeof item === "string"
-          ? { id: `sec_${idx}_${item}`, name: item, category: "technik-informatyk" }
+          ? { id: `sec_${idx}_${item}`, name: item, category: "" }
           : { ...item, id: item.id || `sec_${idx}_${item.name}` }
       );
       const merged = mergeUniqueById(firestoreSections, normalizedLocal);
@@ -2764,16 +2739,16 @@
         if (name) {
           map.set(name.toLowerCase(), {
             name,
-            category: item.category || "technik-informatyk"
+            category: item.category || ""
           });
         }
       }
       for (const qItem of allQuestions) {
-        const name = (qItem.qualification || "Ogólne").trim();
+        const name = (qItem.qualification || "").trim();
         if (name && !map.has(name.toLowerCase())) {
           map.set(name.toLowerCase(), {
             name,
-            category: qItem.category || "technik-informatyk"
+            category: qItem.category || ""
           });
         }
       }
@@ -2873,18 +2848,11 @@
     })();
 
     function getCategoryMeta(cat) {
-      switch (cat) {
-        case "technik-informatyk":
-          return { label: "Technik Informatyk", badgeClass: "badge-inf" };
-        case "technik-programista":
-          return { label: "Technik Programista", badgeClass: "badge-prog" };
-        case "technik-teleinformatyk":
-          return { label: "Technik Teleinformatyk", badgeClass: "badge-tele" };
-        default: {
-          const found = getAllCategories().find(c => c.id === cat);
-          return { label: found ? found.label : (cat || "Ogólne"), badgeClass: "badge-qual" };
-        }
-      }
+      const found = getAllCategories().find(c => c.id === cat);
+      return {
+        label: found ? found.label : (cat || "Bez kierunku"),
+        badgeClass: "badge-qual"
+      };
     }
 
     function setAdminSection(mode) {
@@ -2916,9 +2884,10 @@
     // ==================== KADRA ====================
     function populateStaffCentersSelect(preferredCenterName = "") {
       const centers = getAllCenters();
-      const optionsHtml = centers.length
-        ? centers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join("")
-        : `<option value="Ośrodek Egzaminacyjny (domyślny)">Ośrodek Egzaminacyjny (domyślny)</option>`;
+      const optionsHtml = [
+        `<option value="">— Brak przypisanego ośrodka —</option>`,
+        ...centers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`)
+      ].join("");
 
       staffCenterSelect.innerHTML = optionsHtml;
       if (preferredCenterName) {
@@ -2933,7 +2902,7 @@
       }
 
       const prevFilter = staffCenterFilter.value;
-      const allCenterNames = new Set(centers.map(c => c.name));
+      const allCenterNames = new Set(centers.map(c => c.name).filter(Boolean));
       for (const s of getAllStaff()) {
         if (s.centerName) allCenterNames.add(s.centerName);
       }
@@ -3004,7 +2973,7 @@
         staffFirstNameInput.value = existingPerson.firstName || "";
         staffLastNameInput.value = existingPerson.lastName || "";
         staffRoleSelect.value = existingPerson.role || "nauczyciel";
-        staffCenterSelect.value = existingPerson.centerName || staffCenterSelect.value;
+        staffCenterSelect.value = existingPerson.centerName || "";
         staffGeneratedLoginInput.value = existingPerson.login || "";
         staffGeneratedPassInput.value = existingPerson.password || generateRandomPassword(10);
         saveStaffFloatingBtn.textContent = "💾 Zapisz konto i przypisanie";
@@ -3012,9 +2981,7 @@
         editingStaffId = null;
         staffFloatingForm.reset();
         staffRoleSelect.value = role;
-        if (staffCenterSelect.options.length > 0) {
-          staffCenterSelect.selectedIndex = 0;
-        }
+        staffCenterSelect.value = "";
         staffModalTitle.textContent = role === "egzaminator"
           ? "➕ Dodaj egzaminatora i wygeneruj konto"
           : "➕ Dodaj nauczyciela i wygeneruj konto";
@@ -3028,8 +2995,14 @@
 
     openAddTeacherFloatingBtn.addEventListener("click", () => openAddStaffFloatingModal("nauczyciel", null));
     openAddExaminerFloatingBtn.addEventListener("click", () => openAddStaffFloatingModal("egzaminator", null));
-    closeStaffFloatingModal.addEventListener("click", () => closeFloatingModal(staffFloatingModal));
-    cancelStaffFloatingBtn.addEventListener("click", () => closeFloatingModal(staffFloatingModal));
+    closeStaffFloatingModal.addEventListener("click", () => {
+      editingStaffId = null;
+      closeFloatingModal(staffFloatingModal);
+    });
+    cancelStaffFloatingBtn.addEventListener("click", () => {
+      editingStaffId = null;
+      closeFloatingModal(staffFloatingModal);
+    });
 
     window.editStaffMember = (staffId) => {
       const person = getAllStaff().find(s => s.id === staffId);
@@ -3040,6 +3013,11 @@
       const person = getAllStaff().find(s => s.id === staffId);
       if (!person) return;
       if (!confirm(`Usunąć konto ${person.firstName} ${person.lastName}?`)) return;
+
+      if (editingStaffId === staffId) {
+        editingStaffId = null;
+        closeFloatingModal(staffFloatingModal);
+      }
 
       selectedStaffIds.delete(staffId);
       localStaff = localStaff.filter(s => s.id !== staffId);
@@ -3062,7 +3040,7 @@
       const firstName = staffFirstNameInput.value.trim();
       const lastName = staffLastNameInput.value.trim();
       const role = staffRoleSelect.value === "egzaminator" ? "egzaminator" : "nauczyciel";
-      const centerName = staffCenterSelect.value || "Ośrodek Egzaminacyjny (domyślny)";
+      const centerName = staffCenterSelect.value.trim();
       const login = staffGeneratedLoginInput.value.trim();
       const password = staffGeneratedPassInput.value.trim();
       if (!firstName || !lastName || !login || !password) return;
@@ -3076,7 +3054,7 @@
         lastName,
         role,
         accountCreated: true,
-        centerId: centerObj?.id || existing?.centerId || "",
+        centerId: centerObj?.id || "",
         centerName,
         login,
         password,
@@ -3096,6 +3074,7 @@
         } catch {
           // ignore
         }
+        editingStaffId = null;
       } else {
         const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
         const createdPerson = {
@@ -3118,10 +3097,13 @@
       updateCandidateBanner();
 
       openFloatingNotice(
-        wasEditing ? "Zaktualizowano konto kadry" : "✓ Konto założone i przypisane do ośrodka",
+        wasEditing ? "Zaktualizowano konto kadry" : "✓ Konto założone",
         `
-          <p><strong>${escapeHtml(firstName)} ${escapeHtml(lastName)}</strong> (${role === "egzaminator" ? "Egzaminator" : "Nauczyciel"}) ma założone konto i jest przypisany/a do ośrodka:</p>
-          <div><span class="badge badge-account">✓ Konto założone</span> <span class="badge badge-center">🏫 ${escapeHtml(centerName)}</span></div>
+          <p><strong>${escapeHtml(firstName)} ${escapeHtml(lastName)}</strong> (${role === "egzaminator" ? "Egzaminator" : "Nauczyciel"})</p>
+          <div>
+            <span class="badge badge-account">✓ Konto założone</span>
+            ${centerName ? `<span class="badge badge-center">🏫 ${escapeHtml(centerName)}</span>` : ""}
+          </div>
           <div class="creds-box">
             <div>Login: <strong>${escapeHtml(login)}</strong></div>
             <div>Hasło: <strong>${escapeHtml(password)}</strong></div>
@@ -3145,6 +3127,10 @@
     }
 
     function updateStaffSelectionToolbar() {
+      const allExistingIds = new Set(getAllStaff().map(s => s.id));
+      for (const id of Array.from(selectedStaffIds)) {
+        if (!allExistingIds.has(id)) selectedStaffIds.delete(id);
+      }
       const cnt = selectedStaffIds.size;
       staffSelectedCount.textContent = String(cnt);
       openAssignSessionFloatingBtn.disabled = cnt === 0;
@@ -3198,7 +3184,10 @@
           ? `<span class="badge badge-account">✓ Konto założone</span>`
           : `<span class="badge badge-qual">Brak konta</span>`;
 
-        const centerBadge = `<span class="badge badge-center">🏫 ${escapeHtml(person.centerName || "Nie przypisano")}</span>`;
+        const centerBadge = person.centerName
+          ? `<span class="badge badge-center">🏫 ${escapeHtml(person.centerName)}</span>`
+          : `<span class="badge badge-qual">Brak ośrodka</span>`;
+
         const sessions = Array.isArray(person.assignedSessions) ? person.assignedSessions : [];
         const sessionsHtml = sessions.length
           ? sessions.map(s => `<span class="session-chip">🗓️ ${escapeHtml(s)}</span>`).join("")
@@ -3243,18 +3232,17 @@
 
       floatingSelectedCountSpan.textContent = String(chosen.length);
       floatingSelectedUsersPreview.innerHTML = chosen.map(u =>
-        `<span class="session-chip">${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)} (${u.role === "egzaminator" ? "Egzaminator" : "Nauczyciel"} • ${escapeHtml(u.centerName || "—")})</span>`
+        `<span class="session-chip">${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)} (${u.role === "egzaminator" ? "Egzaminator" : "Nauczyciel"}${u.centerName ? ` • ${escapeHtml(u.centerName)}` : ""})</span>`
       ).join("");
 
       const sessions = getAllSessions();
       floatingSessionSelect.innerHTML = sessions.length
         ? sessions.map(s => `<option value="${escapeHtml(s.title)}">${escapeHtml(s.title)}</option>`).join("")
-        : `
-          <option value="Sesja Egzaminacyjna INF.02">Sesja Egzaminacyjna INF.02</option>
-          <option value="Sesja Egzaminacyjna INF.03">Sesja Egzaminacyjna INF.03</option>
-          <option value="Sesja Egzaminacyjna INF.04">Sesja Egzaminacyjna INF.04</option>
-          <option value="Sesja Nadzoru i Oceny Kadry">Sesja Nadzoru i Oceny Kadry</option>
-        `;
+        : `<option value="">— Brak utworzonych sesji —</option>`;
+
+      if (!floatingSessionDateInput.value) {
+        floatingSessionDateInput.value = new Date().toISOString().slice(0, 10);
+      }
 
       openFloatingModal(assignSessionFloatingModal, document.getElementById("assignSessionBox"));
     }
@@ -3266,7 +3254,10 @@
     confirmAssignSessionBtn.addEventListener("click", async () => {
       const sessTitle = floatingSessionSelect.value.trim();
       const dateStr = floatingSessionDateInput.value;
-      if (!sessTitle) return;
+      if (!sessTitle) {
+        showToast("Najpierw utwórz lub wybierz sesję egzaminacyjną.");
+        return;
+      }
 
       const label = dateStr ? `${sessTitle} (${dateStr})` : sessTitle;
       const targetIds = Array.from(selectedStaffIds);
@@ -3484,7 +3475,7 @@
               const sessPart = st.sessions?.length ? ` • sesje: ${escapeHtml(st.sessions.join(", "))}` : "";
               return `<div class="center-staff-item"><strong>${escapeHtml(st.name)}</strong>${rolePart}${loginPart}${sessPart}</div>`;
             }).join("")}</div>`
-          : `<span style="color:var(--text-muted); font-size:0.8rem;">Brak przypisanych egzaminatorów lub nauczycieli</span>`;
+          : `<span style="color:var(--text-muted); font-size:0.8rem;">Brak przypisanej kadry</span>`;
 
         return `
           <div class="candidate-card">
@@ -3492,7 +3483,7 @@
             <span>Login ośrodka: <strong>${escapeHtml(c.login)}</strong></span>
             <span>Hasło ośrodka: <strong>${escapeHtml(c.password)}</strong></span>
             <div>
-              <strong>Egzaminatorzy / nauczyciele:</strong>
+              <strong>Kadra:</strong>
               ${staffHtml}
             </div>
             <div class="card-crud-actions">
@@ -3536,16 +3527,19 @@
         password,
         name,
         centerId: centerObj?.id || "",
-        centerName: centerObj?.name || "Nie przypisano ośrodka",
+        centerName: centerObj?.name || "",
         sessionId: sessionId || ""
       };
 
       if (editingCandidateId) {
+        localCandidates = localCandidates.map(c => c.id === editingCandidateId ? { ...c, ...dataObj } : c);
+        firestoreCandidates = firestoreCandidates.map(c => c.id === editingCandidateId ? { ...c, ...dataObj } : c);
+        saveLocalList(LOCAL_CAND_KEY, localCandidates);
+
         try {
           await updateDoc(doc(db, "egzamin_zdajacy", editingCandidateId), dataObj);
         } catch {
-          localCandidates = localCandidates.map(c => c.id === editingCandidateId ? { ...c, ...dataObj } : c);
-          saveLocalList(LOCAL_CAND_KEY, localCandidates);
+          // ignore
         }
 
         if (loggedCandidate?.id === editingCandidateId) {
@@ -3624,7 +3618,7 @@
           <div class="candidate-card">
             <strong>${escapeHtml(c.name || c.login)}</strong>
             <span>Login: <strong>${escapeHtml(c.login)}</strong> • Hasło: <strong>${escapeHtml(c.password)}</strong></span>
-            <span>Ośrodek: <strong>${escapeHtml(c.centerName || "Nie przypisano")}</strong></span>
+            <span>Ośrodek: <strong>${escapeHtml(c.centerName || "Brak")}</strong></span>
             <span>Sesja: ${escapeHtml(sess ? sess.title : "Brak")}</span>
             <div class="card-crud-actions">
               <button type="button" class="btn-glass" style="padding:0.3rem 0.6rem; font-size:0.76rem;" onclick="startEditCandidate('${escapeHtml(c.id)}')">✏️ Edytuj</button>
@@ -3637,12 +3631,12 @@
 
     // ==================== SESJE EGZAMINACYJNE ====================
     function drawQuestionsForSession(count) {
-      const safeCount = Math.min(Math.max(1, parseInt(count, 10) || 40), allQuestions.length);
+      const safeCount = Math.min(Math.max(1, parseInt(count, 10) || 1), allQuestions.length);
       const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
       return shuffled.slice(0, safeCount).map(qItem => ({
         id: qItem.id,
-        category: qItem.category || "technik-informatyk",
-        qualification: qItem.qualification || "Ogólne",
+        category: qItem.category || "",
+        qualification: qItem.qualification || "",
         text: qItem.text || "",
         code: qItem.code || "",
         imageData: qItem.imageData || "",
@@ -3655,7 +3649,7 @@
     function resetSessionForm() {
       editingSessionId = null;
       createSessionForm.reset();
-      sessionQuestionsCountInput.value = "40";
+      sessionQuestionsCountInput.value = String(Math.min(10, Math.max(1, allQuestions.length || 1)));
       sessionFormTitle.textContent = "🗓️ Tworzenie i edycja sesji oraz losowanie pytań";
       saveSessionBtn.textContent = "🎲 Losuj pytania i zapisz sesję";
       cancelEditSessionBtn.style.display = "none";
@@ -3668,7 +3662,7 @@
       const title = sessionTitleInput.value.trim();
       const centerId = sessionCenterSelect.value;
       const candidateId = sessionCandidateSelect.value;
-      const count = parseInt(sessionQuestionsCountInput.value, 10) || 40;
+      const count = parseInt(sessionQuestionsCountInput.value, 10) || 1;
 
       const centerObj = getAllCenters().find(c => c.id === centerId);
       const candObj = getAllCandidates().find(c => c.id === candidateId);
@@ -3683,17 +3677,20 @@
         const updatedSess = {
           title,
           centerId: centerObj?.id || "",
-          centerName: centerObj?.name || "Nie przypisano ośrodka",
+          centerName: centerObj?.name || "",
           candidateId: candObj?.id || "",
-          candidateName: candObj?.name || candObj?.login || "Wszyscy w ośrodku",
+          candidateName: candObj?.name || candObj?.login || "",
           questions: drawnQuestions
         };
+
+        localSessions = localSessions.map(s => s.id === editingSessionId ? { ...s, ...updatedSess } : s);
+        firestoreSessions = firestoreSessions.map(s => s.id === editingSessionId ? { ...s, ...updatedSess } : s);
+        saveLocalList(LOCAL_SESSION_KEY, localSessions);
 
         try {
           await updateDoc(doc(db, "egzamin_sesje", editingSessionId), updatedSess);
         } catch {
-          localSessions = localSessions.map(s => s.id === editingSessionId ? { ...s, ...updatedSess } : s);
-          saveLocalList(LOCAL_SESSION_KEY, localSessions);
+          // ignore
         }
 
         resetSessionForm();
@@ -3713,9 +3710,9 @@
       const sessionRecord = {
         title,
         centerId: centerObj?.id || "",
-        centerName: centerObj?.name || "Nie przypisano ośrodka",
+        centerName: centerObj?.name || "",
         candidateId: candObj?.id || "",
-        candidateName: candObj?.name || candObj?.login || "Wszyscy w ośrodku",
+        candidateName: candObj?.name || candObj?.login || "",
         questions: drawnQuestions,
         clientNonce
       };
@@ -3743,7 +3740,7 @@
       sessionTitleInput.value = sess.title || "";
       sessionCenterSelect.value = sess.centerId || "";
       sessionCandidateSelect.value = sess.candidateId || "";
-      sessionQuestionsCountInput.value = String((sess.questions || []).length || 40);
+      sessionQuestionsCountInput.value = String((sess.questions || []).length || 1);
       sessionFormTitle.textContent = `✏️ Edycja sesji: ${sess.title}`;
       saveSessionBtn.textContent = "💾 Zapisz zmiany sesji";
       cancelEditSessionBtn.style.display = "inline-flex";
@@ -3840,7 +3837,7 @@
       sessionsListGrid.innerHTML = list.map(s => `
         <div class="candidate-card">
           <strong>${escapeHtml(s.title)}</strong>
-          <span>Ośrodek: <strong>${escapeHtml(s.centerName || "—")}</strong></span>
+          <span>Ośrodek: <strong>${escapeHtml(s.centerName || "Brak")}</strong></span>
           <span>Zdający: ${escapeHtml(s.candidateName || "Wszyscy w ośrodku")}</span>
           <span>Wylosowane pytania: <strong>${(s.questions || []).length}</strong></span>
           <div class="card-crud-actions">
@@ -3855,7 +3852,7 @@
     function updateCandidateBanner() {
       if (loggedCandidate) {
         const center = getAllCenters().find(c => c.id === loggedCandidate.centerId);
-        const centerLabel = center?.name || loggedCandidate.centerName || "Nie przypisano ośrodka egzaminacyjnego";
+        const centerLabel = center?.name || loggedCandidate.centerName || "Brak przypisanego ośrodka";
         const sess = getAssignedSessionForCandidate(loggedCandidate);
 
         candidateBannerCard.classList.add("visible");
@@ -3871,7 +3868,7 @@
         candidateBannerCard.classList.add("visible");
         candidateBannerTitle.textContent = `Ośrodek egzaminacyjny: ${centerRecord.name}`;
         candidateBannerCenter.textContent = `Nazwa ośrodka: ${centerRecord.name} (login: ${centerRecord.login})`;
-        candidateBannerSession.textContent = `Egzaminatorzy / nauczyciele: ${staffNames.length ? staffNames.join(", ") : "Brak przypisanych"}`;
+        candidateBannerSession.textContent = `Kadra: ${staffNames.length ? staffNames.join(", ") : "Brak przypisanej kadry"}`;
         startAssignedSessionBtn.style.display = "none";
       } else {
         candidateBannerCard.classList.remove("visible");
@@ -3913,7 +3910,7 @@
       if (!sub) {
         publicResultHeading.textContent = "Nie znaleziono wyniku egzaminu";
         resCandidateName.textContent = "—";
-        resPointsRatio.textContent = "0 / 40";
+        resPointsRatio.textContent = "0 / 0";
         resPercentValue.textContent = "0%";
         resPassBadge.className = "pass-pill failed";
         resPassBadge.textContent = "Brak danych";
@@ -3922,11 +3919,11 @@
       }
 
       const items = Array.isArray(sub.items) ? sub.items : [];
-      const maxPts = Number(sub.maxPoints) || Math.max(items.length, EXAM_MAX_POINTS);
+      const maxPts = Number(sub.maxPoints) || items.length || 0;
       const passPts = Math.ceil(maxPts * 0.5);
       const totalPoints = items.reduce((acc, it) => acc + (Number(it.pointsAwarded) || 0), 0);
       const pct = maxPts > 0 ? Math.round((totalPoints / maxPts) * 100) : 0;
-      const passed = totalPoints >= passPts;
+      const passed = maxPts > 0 && totalPoints >= passPts;
 
       publicResultHeading.textContent = `Wynik — ${sub.qualificationLabel || "Test"}`;
       resCandidateName.textContent = sub.candidateName || sub.candidateLogin || "Zdający";
@@ -3995,7 +3992,7 @@
       submissionsSelect.innerHTML = [
         `<option value="">— Wybierz arkusz sesji (${subs.length}) —</option>`,
         ...subs.map(s => {
-          const maxPts = Number(s.maxPoints) || EXAM_MAX_POINTS;
+          const maxPts = Number(s.maxPoints) || (s.items || []).length || 0;
           const pts = (s.items || []).reduce((acc, it) => acc + (Number(it.pointsAwarded) || 0), 0);
           const pct = maxPts > 0 ? Math.round((pts / maxPts) * 100) : 0;
           return `<option value="${escapeHtml(s.id)}">${escapeHtml(s.candidateName || s.candidateLogin || "Zdający")} • ${escapeHtml(s.qualificationLabel || "Sesja")} [${pts}/${maxPts} • ${pct}%]</option>`;
@@ -4013,13 +4010,14 @@
     function openGradingSheet(subId) {
       const sub = getSessionExamSubmissions().find(s => s.id === subId);
       if (!sub) {
+        activeGradingSubmissionId = null;
         gradingSheetContainer.style.display = "none";
         return;
       }
       activeGradingSubmissionId = sub.id;
       gradingSheetContainer.style.display = "block";
       const items = Array.isArray(sub.items) ? sub.items : [];
-      const maxPts = Number(sub.maxPoints) || Math.max(items.length, EXAM_MAX_POINTS);
+      const maxPts = Number(sub.maxPoints) || items.length || 0;
       const passPts = Math.ceil(maxPts * 0.5);
 
       gradingSheetContainer.innerHTML = `
@@ -4040,7 +4038,7 @@
                 <strong>Zadanie ${idx + 1}: ${escapeHtml(it.text || "")}</strong>
                 <div class="points-inline-box">
                   <label for="pts-${idx}">Punkty:</label>
-                  <input type="number" id="pts-${idx}" data-grade-idx="${idx}" min="0" max="40" step="0.5" value="${Number(it.pointsAwarded) || 0}" />
+                  <input type="number" id="pts-${idx}" data-grade-idx="${idx}" min="0" max="100" step="0.5" value="${Number(it.pointsAwarded) || 0}" />
                 </div>
               </div>
               <div style="font-size:0.86rem; color:#cbd5e1;">
@@ -4063,7 +4061,7 @@
           sum += parseFloat(inp.value) || 0;
         });
         const pct = maxPts > 0 ? Math.round((sum / maxPts) * 100) : 0;
-        const passed = sum >= passPts;
+        const passed = maxPts > 0 && sum >= passPts;
         const badge = document.getElementById("liveGradingSummary");
         if (badge) {
           badge.textContent = `Suma: ${sum} / ${maxPts} (${pct}%) — ${passed ? "ZDANY (≥50%)" : "NIEZDANY (<50%)"}`;
@@ -4082,14 +4080,17 @@
         });
         const totalPoints = updatedItems.reduce((acc, x) => acc + (Number(x.pointsAwarded) || 0), 0);
         const percentScore = maxPts > 0 ? Math.round((totalPoints / maxPts) * 100) : 0;
-        const passed = totalPoints >= passPts;
+        const passed = maxPts > 0 && totalPoints >= passPts;
 
         const gradePatch = { items: updatedItems, totalPoints, maxPoints: maxPts, percentScore, passed, graded: true };
+        localSubmissions = localSubmissions.map(s => s.id === sub.id ? { ...s, ...gradePatch } : s);
+        firestoreSubmissions = firestoreSubmissions.map(s => s.id === sub.id ? { ...s, ...gradePatch } : s);
+        saveLocalList(LOCAL_SUB_KEY, localSubmissions);
+
         try {
           await updateDoc(doc(db, "egzamin_cke_arkusze", sub.id), gradePatch);
         } catch {
-          localSubmissions = localSubmissions.map(s => s.id === sub.id ? { ...s, ...gradePatch } : s);
-          saveLocalList(LOCAL_SUB_KEY, localSubmissions);
+          // ignore
         }
 
         renderSubmissionsDropdown();
@@ -4127,6 +4128,12 @@
         gradingSheetContainer.style.display = "none";
       }
 
+      if (window.location.hash.startsWith(`#wynik-${subId}-`)) {
+        window.location.hash = "";
+        publicResultView.classList.remove("active");
+        syncWorkspaceVisibility();
+      }
+
       try {
         await deleteDoc(doc(db, "egzamin_cke_arkusze", subId));
       } catch {
@@ -4145,25 +4152,25 @@
       qQualificationSelect.innerHTML = [
         `<option value="">— Wybierz kwalifikację z listy —</option>`,
         ...sections.map(sec => {
-          const catLabel = getCategoryMeta(sec.category).label;
-          return `<option value="${escapeHtml(sec.name)}">${escapeHtml(sec.name)} (${escapeHtml(catLabel)})</option>`;
+          const catLabel = sec.category ? getCategoryMeta(sec.category).label : "";
+          const suffix = catLabel ? ` (${catLabel})` : "";
+          return `<option value="${escapeHtml(sec.name)}">${escapeHtml(sec.name + suffix)}</option>`;
         })
       ].join("");
 
       if (targetVal) {
-        const exists = Array.from(qQualificationSelect.options).some(
+        const matched = Array.from(qQualificationSelect.options).find(
           opt => opt.value.toLowerCase() === targetVal.toLowerCase()
         );
-        if (!exists) {
+        if (matched) {
+          qQualificationSelect.value = matched.value;
+        } else {
           const opt = document.createElement("option");
           opt.value = targetVal;
           opt.textContent = targetVal;
           qQualificationSelect.appendChild(opt);
+          qQualificationSelect.value = targetVal;
         }
-        const matched = Array.from(qQualificationSelect.options).find(
-          opt => opt.value.toLowerCase() === targetVal.toLowerCase()
-        );
-        if (matched) qQualificationSelect.value = matched.value;
       }
     }
 
@@ -4171,9 +4178,12 @@
       const categories = getAllCategories();
       const currentSelectVal = qCategorySelect.value;
 
-      qCategorySelect.innerHTML = categories.map(cat =>
-        `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.label)}</option>`
-      ).join("");
+      qCategorySelect.innerHTML = [
+        `<option value="">— Wybierz kierunek kształcenia —</option>`,
+        ...categories.map(cat =>
+          `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.label)}</option>`
+        )
+      ].join("");
 
       if (currentSelectVal && categories.some(c => c.id === currentSelectVal)) {
         qCategorySelect.value = currentSelectVal;
@@ -4192,16 +4202,15 @@
 
       populateQualificationDropdown();
 
-      customCategoriesList.innerHTML = categories.map(cat => {
-        const isDefault = DEFAULT_CATEGORIES.some(d => d.id === cat.id);
-        return `
-          <span class="taxonomy-chip">
-            ${escapeHtml(cat.label)}
-            <button type="button" class="chip-mini-btn" title="Edytuj kierunek" onclick="editCategoryById('${escapeHtml(cat.id)}')">✏️</button>
-            ${!isDefault ? `<button type="button" class="chip-mini-btn" title="Usuń kierunek" onclick="deleteCategoryById('${escapeHtml(cat.id)}')">✕</button>` : ""}
-          </span>
-        `;
-      }).join("");
+      customCategoriesList.innerHTML = categories.length
+        ? categories.map(cat => `
+            <span class="taxonomy-chip">
+              ${escapeHtml(cat.label)}
+              <button type="button" class="chip-mini-btn" title="Edytuj kierunek" onclick="editCategoryById('${escapeHtml(cat.id)}')">✏️</button>
+              <button type="button" class="chip-mini-btn" title="Usuń kierunek" onclick="deleteCategoryById('${escapeHtml(cat.id)}')">✕</button>
+            </span>
+          `).join("")
+        : `<span class="taxonomy-chip">Brak dodanych kierunków</span>`;
 
       const sections = getAllSections();
       customSectionsList.innerHTML = sections.length
@@ -4212,10 +4221,10 @@
               <button type="button" class="chip-mini-btn" title="Usuń kwalifikację" onclick="deleteSectionByName('${escapeHtml(sec.name).replace(/'/g, "\\'")}')">✕</button>
             </span>
           `).join("")
-        : `<span class="taxonomy-chip">Brak zdefiniowanych kwalifikacji</span>`;
+        : `<span class="taxonomy-chip">Brak dodanych kwalifikacji</span>`;
     }
 
-    window.editCategoryById = (catId) => {
+    window.editCategoryById = async (catId) => {
       const cat = getAllCategories().find(c => c.id === catId);
       if (!cat) return;
       const nextLabel = prompt("Nowa nazwa kierunku kształcenia:", cat.label);
@@ -4227,7 +4236,16 @@
         : [...localCategories, { id: catId, label: trimmed }];
       saveLocalList(LOCAL_CAT_KEY, localCategories);
 
+      const remoteMatch = firestoreCategories.find(c => c.id === catId && c.docId);
       firestoreCategories = firestoreCategories.map(c => c.id === catId ? { ...c, label: trimmed } : c);
+
+      if (isLoggedIn && remoteMatch?.docId) {
+        try {
+          await updateDoc(doc(db, "egzamin_kierunki", remoteMatch.docId), { label: trimmed });
+        } catch {
+          // ignore
+        }
+      }
 
       renderCategoryControls();
       if (!isAnyUserLoggedIn()) renderQualificationsPicker();
@@ -4235,41 +4253,67 @@
       showToast(`Zaktualizowano kierunek: ${trimmed}`);
     };
 
-    window.deleteCategoryById = (catId) => {
+    window.deleteCategoryById = async (catId) => {
       const cat = getAllCategories().find(c => c.id === catId);
       if (!cat) return;
       if (!confirm(`Usunąć kierunek "${cat.label}"?`)) return;
 
+      const remoteMatch = firestoreCategories.find(c => c.id === catId && c.docId);
       localCategories = localCategories.filter(c => c.id !== catId);
       firestoreCategories = firestoreCategories.filter(c => c.id !== catId);
       saveLocalList(LOCAL_CAT_KEY, localCategories);
 
+      if (qCategorySelect.value === catId) qCategorySelect.value = "";
       if (pickerCategory === catId) pickerCategory = "all";
+
+      if (isLoggedIn && remoteMatch?.docId) {
+        try {
+          await deleteDoc(doc(db, "egzamin_kierunki", remoteMatch.docId));
+        } catch {
+          // ignore
+        }
+      }
+
       renderCategoryControls();
       if (!isAnyUserLoggedIn()) renderQualificationsPicker();
       updateStats();
       showToast(`Usunięto kierunek: ${cat.label}`);
     };
 
-    window.editSectionByName = (secName) => {
+    window.editSectionByName = async (secName) => {
       const nextName = prompt("Nowa nazwa kwalifikacji:", secName);
       if (!nextName || !nextName.trim()) return;
       const trimmed = nextName.trim();
 
       localSections = localSections.map(s => {
         const curName = typeof s === "string" ? s : s.name;
-        const curCat = typeof s === "string" ? "technik-informatyk" : (s.category || "technik-informatyk");
-        return curName.toLowerCase() === secName.toLowerCase() ? { ...(typeof s === "object" ? s : {}), name: trimmed, category: curCat } : s;
+        const curCat = typeof s === "string" ? "" : (s.category || "");
+        return curName.toLowerCase() === secName.toLowerCase()
+          ? { ...(typeof s === "object" ? s : {}), name: trimmed, category: curCat }
+          : s;
       });
       saveLocalList(LOCAL_SEC_KEY, localSections);
 
+      const remoteMatch = firestoreSections.find(s => s.name.toLowerCase() === secName.toLowerCase() && s.docId);
       firestoreSections = firestoreSections.map(s =>
         s.name.toLowerCase() === secName.toLowerCase() ? { ...s, name: trimmed } : s
       );
 
+      if (qQualificationSelect.value.toLowerCase() === secName.toLowerCase()) {
+        qQualificationSelect.value = trimmed;
+      }
+
       if (selectedQualification && selectedQualification.toLowerCase() === secName.toLowerCase()) {
         selectedQualification = trimmed;
         syncWorkspaceVisibility();
+      }
+
+      if (isLoggedIn && remoteMatch?.docId) {
+        try {
+          await updateDoc(doc(db, "egzamin_dzialy", remoteMatch.docId), { name: trimmed });
+        } catch {
+          // ignore
+        }
       }
 
       renderCategoryControls();
@@ -4277,9 +4321,10 @@
       showToast(`Zaktualizowano kwalifikację: ${trimmed}`);
     };
 
-    window.deleteSectionByName = (secName) => {
+    window.deleteSectionByName = async (secName) => {
       if (!confirm(`Usunąć kwalifikację "${secName}" z listy kwalifikacji?`)) return;
 
+      const remoteMatch = firestoreSections.find(s => s.name.toLowerCase() === secName.toLowerCase() && s.docId);
       localSections = localSections.filter(s => {
         const curName = typeof s === "string" ? s : s.name;
         return curName.toLowerCase() !== secName.toLowerCase();
@@ -4287,8 +4332,20 @@
       firestoreSections = firestoreSections.filter(s => s.name.toLowerCase() !== secName.toLowerCase());
       saveLocalList(LOCAL_SEC_KEY, localSections);
 
+      if (qQualificationSelect.value.toLowerCase() === secName.toLowerCase()) {
+        qQualificationSelect.value = "";
+      }
+
       if (selectedQualification && selectedQualification.toLowerCase() === secName.toLowerCase()) {
         goHomeToPicker();
+      }
+
+      if (isLoggedIn && remoteMatch?.docId) {
+        try {
+          await deleteDoc(doc(db, "egzamin_dzialy", remoteMatch.docId));
+        } catch {
+          // ignore
+        }
       }
 
       renderCategoryControls();
@@ -4318,7 +4375,8 @@
 
       if (isLoggedIn) {
         try {
-          await addDoc(categoriesCol, { slug: id, label: trimmed, clientNonce, createdAt: serverTimestamp() });
+          const ref = await addDoc(categoriesCol, { slug: id, label: trimmed, clientNonce, createdAt: serverTimestamp() });
+          firestoreCategories.push({ id, label: trimmed, docId: ref.id, clientNonce });
         } catch {
           if (!localCategories.some(x => x.id === id)) {
             localCategories.push(entry);
@@ -4338,14 +4396,14 @@
       return id;
     }
 
-    async function createSection(rawName, categoryId = null) {
+    async function createSection(rawName, categoryId = "") {
       const trimmed = String(rawName || "").trim();
       if (!trimmed) {
         showToast("Wpisz nazwę kwalifikacji.");
         return null;
       }
 
-      const chosenCat = categoryId || qCategorySelect.value || "technik-informatyk";
+      const chosenCat = categoryId || qCategorySelect.value || "";
       const existing = getAllSections().find(s => s.name.toLowerCase() === trimmed.toLowerCase());
       if (existing) {
         populateQualificationDropdown(existing.name);
@@ -4357,7 +4415,8 @@
 
       if (isLoggedIn) {
         try {
-          await addDoc(sectionsCol, { name: trimmed, category: chosenCat, clientNonce, createdAt: serverTimestamp() });
+          const ref = await addDoc(sectionsCol, { name: trimmed, category: chosenCat, clientNonce, createdAt: serverTimestamp() });
+          firestoreSections.push({ id: ref.id, docId: ref.id, name: trimmed, category: chosenCat, clientNonce });
         } catch {
           localSections.push(secEntry);
           saveLocalList(LOCAL_SEC_KEY, localSections);
@@ -4442,8 +4501,8 @@
 
       if (String(selectedQualification).startsWith("SESSION:")) {
         activeQualificationHeading.textContent = `Sesja: ${activeSessionTitle || "Egzamin"}`;
-      } else if (selectedQualification === "RANDOM-40") {
-        activeQualificationHeading.textContent = "Losowe 40 pytań (bez limitu czasu)";
+      } else if (selectedQualification === "RANDOM-SET") {
+        activeQualificationHeading.textContent = "Losowy zestaw pytań (bez limitu czasu)";
       } else if (selectedQualification === "ALL") {
         activeQualificationHeading.textContent = "Wszystkie kwalifikacje";
       } else {
@@ -4459,7 +4518,7 @@
 
       const pool = qualName === "ALL"
         ? allQuestions
-        : allQuestions.filter(item => (item.qualification || "Ogólne").trim().toLowerCase() === qualName.toLowerCase());
+        : allQuestions.filter(item => (item.qualification || "").trim().toLowerCase() === qualName.toLowerCase());
 
       if (pool.length === 0) {
         showToast("Brak pytań w wybranej kwalifikacji.");
@@ -4472,7 +4531,7 @@
     function openStartConfigModal(targetQual, poolSize) {
       pendingQualificationForModal = targetQual;
       examModalTitle.textContent = targetQual === "ALL"
-        ? "Rozpocznij test — Wszystkie kwalifikacje"
+        ? "Rozpocznij test — Wszystkie pytania"
         : `Kwalifikacja: ${targetQual}`;
       examModalSubtitle.textContent = "Wybierz, czy test ma być na czas oraz ile minut ma trwać.";
 
@@ -4480,7 +4539,7 @@
       examDurationGroup.style.display = "none";
       const inputCount = document.getElementById("examQuestionsCount");
       inputCount.max = Math.max(1, poolSize);
-      inputCount.value = String(Math.min(40, poolSize));
+      inputCount.value = String(poolSize);
       openFloatingModal(examModal, document.getElementById("examModalBox"));
     }
 
@@ -4532,7 +4591,7 @@
       }
 
       stopExamTimer();
-      const count = Math.min(40, sourcePool.length);
+      const count = sourcePool.length;
       const shuffled = [...sourcePool].sort(() => Math.random() - 0.5).slice(0, count);
 
       randomSubset = shuffled;
@@ -4549,7 +4608,7 @@
       isSessionExamMode = false;
       isExamActive = false;
       isRandomMode = true;
-      selectedQualification = "RANDOM-40";
+      selectedQualification = "RANDOM-SET";
 
       examSummaryCard.classList.remove("visible");
       resetViewBtn.style.display = "none";
@@ -4581,7 +4640,8 @@
 
       for (const item of allQuestions) {
         if (pickerCategory !== "all" && item.category !== pickerCategory) continue;
-        const qual = (item.qualification || "Ogólne").trim();
+        const qual = (item.qualification || "").trim();
+        if (!qual) continue;
         const key = qual.toLowerCase();
         if (!qualMap.has(key)) {
           qualMap.set(key, { name: qual, count: 0, category: item.category });
@@ -4597,7 +4657,7 @@
         qualificationsGrid.innerHTML = `
           <div class="empty-state" style="grid-column:1 / -1;">
             ${allQuestions.length === 0
-              ? "Baza pytań jest pusta. Zaloguj się jako egzaminator, aby dodać kwalifikację lub pytanie."
+              ? "Baza pytań jest pusta. Zaloguj się jako egzaminator, aby dodać kierunek, kwalifikację lub pytanie."
               : "Brak kwalifikacji dla wybranego kierunku."}
           </div>`;
         return;
@@ -4708,7 +4768,7 @@
       setAdminSection("base");
       editingQuestionId = id;
       renderCategoryControls();
-      qCategorySelect.value = qItem.category || "technik-informatyk";
+      qCategorySelect.value = qItem.category || "";
       populateQualificationDropdown(qItem.qualification || "");
       document.getElementById("qText").value = qItem.text || "";
       document.getElementById("qCode").value = qItem.code || "";
@@ -4756,8 +4816,8 @@
         for (const item of parsed) {
           if (!item?.text || !item?.options) continue;
           await addDoc(questionsCol, {
-            category: item.category || "technik-informatyk",
-            qualification: String(item.qualification || "Ogólne"),
+            category: String(item.category || ""),
+            qualification: String(item.qualification || ""),
             text: String(item.text),
             code: String(item.code || ""),
             imageData: String(item.imageData || ""),
@@ -5110,12 +5170,16 @@
       try {
         if (editingQuestionId) {
           await updateDoc(doc(db, "egzamin_pytania", editingQuestionId), payload);
+          allQuestions = allQuestions.map(item => item.id === editingQuestionId ? { ...item, ...payload } : item);
           showToast("Zaktualizowano pytanie.");
         } else {
-          await addDoc(questionsCol, { ...payload, createdAt: serverTimestamp() });
+          const ref = await addDoc(questionsCol, { ...payload, createdAt: serverTimestamp() });
+          allQuestions = [{ id: ref.id, ...payload }, ...allQuestions];
           showToast("Pytanie dodane do bazy.");
         }
         resetFormMode();
+        updateStats();
+        if (selectedQualification) renderQuestions();
       } catch (err) {
         console.error(err);
         showToast("Błąd zapisu pytania.");
@@ -5130,7 +5194,13 @@
       if (!confirm("Usunąć to pytanie?")) return;
       try {
         await deleteDoc(doc(db, "egzamin_pytania", id));
+        allQuestions = allQuestions.filter(item => item.id !== id);
+        answeredMap.delete(id);
+        wrongIds.delete(id);
+        if (focusedQuestionId === id) focusedQuestionId = null;
         if (editingQuestionId === id) resetFormMode();
+        updateStats();
+        if (selectedQualification) renderQuestions();
         showToast("Pytanie usunięte.");
       } catch {
         showToast("Nie udało się usunąć pytania.");
@@ -5153,9 +5223,9 @@
     onSnapshot(categoriesCol, (snapshot) => {
       firestoreCategories = snapshot.docs.map(docSnap => {
         const data = docSnap.data();
-        const label = (data.label || data.name || docSnap.id).trim();
+        const label = (data.label || data.name || "").trim();
         const id = (data.slug || slugifyCategoryId(label)).trim();
-        return { id, label, clientNonce: data.clientNonce || "" };
+        return { id, label, docId: docSnap.id, clientNonce: data.clientNonce || "" };
       }).filter(x => x.label);
       renderCategoryControls();
       updateStats();
@@ -5167,8 +5237,9 @@
         const data = docSnap.data();
         return {
           id: docSnap.id,
+          docId: docSnap.id,
           name: (data.name || data.label || "").trim(),
-          category: (data.category || "technik-informatyk").trim(),
+          category: (data.category || "").trim(),
           clientNonce: data.clientNonce || ""
         };
       }).filter(x => x.name);
@@ -5228,7 +5299,7 @@
       if (isSessionExamMode) return [...sessionExamQuestions];
       if (!selectedQualification || selectedQualification === "ALL") return [...allQuestions];
       return allQuestions.filter(
-        item => (item.qualification || "Ogólne").trim().toLowerCase() === selectedQualification.toLowerCase()
+        item => (item.qualification || "").trim().toLowerCase() === selectedQualification.toLowerCase()
       );
     }
 
@@ -5335,7 +5406,7 @@
                 <span class="question-index-pill">Pytanie ${idx + 1} / ${list.length}</span>
                 <div class="badges">
                   <span class="badge ${meta.badgeClass}">${escapeHtml(meta.label)}</span>
-                  <span class="badge badge-qual">${escapeHtml(item.qualification || "Ogólne")}</span>
+                  ${item.qualification ? `<span class="badge badge-qual">${escapeHtml(item.qualification)}</span>` : ""}
                 </div>
               </div>
               ${adminButtons}
@@ -5454,7 +5525,7 @@
         : (isRandomMode && randomSubset.length > 0 ? randomSubset : getBasePoolForSelection());
 
       const targetIds = examQuestionIds.length > 0 ? examQuestionIds : activePool.map(x => x.id);
-      const maxPts = targetIds.length || EXAM_MAX_POINTS;
+      const maxPts = targetIds.length;
       const passPts = Math.ceil(maxPts * 0.5);
 
       let correctCount = 0;
@@ -5485,7 +5556,7 @@
       scoreCorrect = correctCount;
       scoreTotal = maxPts;
       const pct = maxPts > 0 ? Math.round((correctCount / maxPts) * 100) : 0;
-      const passed = correctCount >= passPts;
+      const passed = maxPts > 0 && correctCount >= passPts;
 
       examSummaryDetails.textContent = `${autoByTime ? "Czas minął! " : ""}Wynik: ${correctCount} / ${maxPts} (${pct}%) • Próg zdawalności: 50% (${passPts}/${maxPts}) — ${passed ? "ZDANY" : "NIEZDANY"} • Odpowiedziano na ${answeredCount} pytań.`;
       examSummaryCard.classList.add("visible");
@@ -5494,8 +5565,8 @@
       const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
       const label = wasSessionExam
         ? `Sesja: ${activeSessionTitle || "Egzamin"}`
-        : (selectedQualification === "RANDOM-40"
-          ? "Losowe 40 pytań (bez czasu)"
+        : (selectedQualification === "RANDOM-SET"
+          ? "Losowy zestaw pytań (bez czasu)"
           : (selectedQualification === "ALL" ? "Wszystkie kwalifikacje" : (selectedQualification || "Test")));
 
       const resultRecord = {
@@ -5560,7 +5631,7 @@
       }
 
       const desiredCount = Math.min(
-        Math.max(1, parseInt(document.getElementById("examQuestionsCount").value, 10) || 10),
+        Math.max(1, parseInt(document.getElementById("examQuestionsCount").value, 10) || 1),
         pool.length
       );
       const isTimed = examTimedModeSelect.value === "yes";
@@ -5681,32 +5752,25 @@
     });
 
     resetSessionBtn.addEventListener("click", () => {
-      if (isExamActive) {
-        isExamActive = false;
-        stopExamTimer();
-      }
-      isSessionExamMode = false;
-      activeSessionTitle = "";
       answeredMap.clear();
       wrongIds.clear();
-      examQuestionIds = [];
       scoreCorrect = 0;
       scoreTotal = 0;
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
       examSummaryCard.classList.remove("visible");
-      syncWorkspaceVisibility();
       updateStats();
       renderQuestions();
-      showToast("Zresetowano wynik sesji.");
+      showToast("Sesja została wyzerowana.");
     });
 
+    // Start bez sztywnych danych
     renderCategoryControls();
+    renderQualificationsPicker();
     renderCkeSelectsAndLists();
-    updateStats();
-    renderPublicResultFromHash().then((isResult) => {
-      if (!isResult) syncWorkspaceVisibility();
-    });
+    updateCandidateBanner();
+    syncWorkspaceVisibility();
+    renderPublicResultFromHash();
   </script>
 </body>
 </html>
