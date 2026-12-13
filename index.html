@@ -1114,6 +1114,22 @@
       gap: 0.35rem;
     }
 
+    .center-staff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 0.15rem;
+    }
+
+    .center-staff-item {
+      padding: 0.42rem 0.58rem;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      color: #e2e8f0;
+    }
+
     .card-crud-actions {
       display: flex;
       flex-wrap: wrap;
@@ -1754,7 +1770,7 @@
           </div>
         </div>
 
-        <!-- EKRAN CKE 2: PLACÓWKI / SZKOŁY, KONTO OŚRODKA ORAZ EGZAMINATORZY / NAUCZYCIELE -->
+        <!-- EKRAN CKE 2: PLACÓWKI / SZKOŁY, KONTO OŚRODKA ORAZ LISTA KADRY -->
         <div id="ckeCentersScreen" class="cke-subscreen">
           <div class="examiner-section-box">
             <div class="active-qual-banner" style="margin-bottom:0.5rem; padding-bottom:0.5rem;">
@@ -1762,7 +1778,7 @@
               <button type="button" id="cancelEditCenterBtn" class="btn-glass" style="display:none; padding:0.32rem 0.7rem; font-size:0.8rem;">Anuluj edycję ośrodka</button>
             </div>
             <p style="font-size:0.82rem; color:var(--text-muted);">
-              Rejestruj, edytuj i usuwaj placówki/ośrodki egzaminacyjne oraz zarządzaj kadrą oceniającą (egzaminatorzy i nauczyciele).
+              Rejestruj, edytuj i usuwaj placówki/ośrodki egzaminacyjne oraz przeglądaj przypisanych egzaminatorów i nauczycieli.
             </p>
 
             <form id="createCenterForm" class="admin-grid" style="margin-top:0.85rem;">
@@ -1781,11 +1797,7 @@
                   <button type="button" id="generateCenterPassBtn" class="btn-glass mini-add-btn">🎲 Losuj</button>
                 </div>
               </div>
-              <div class="form-group full">
-                <label for="centerEvaluatorsInput">Przypisani egzaminatorzy i nauczyciele oceniający (oddzieleni przecinkiem)</label>
-                <input type="text" id="centerEvaluatorsInput" placeholder="np. mgr Anna Nowak (egzaminator), mgr Piotr Zieliński (nauczyciel)" />
-              </div>
-              <div class="form-group full" style="flex-direction:row; justify-content:flex-end;">
+              <div class="form-group" style="justify-content:flex-end;">
                 <button type="submit" id="saveCenterBtn" class="btn-primary">➕ Zarejestruj placówkę / ośrodek</button>
               </div>
             </form>
@@ -2045,10 +2057,6 @@
           <div class="form-group">
             <label for="regCenterPass">Hasło ośrodka *</label>
             <input type="text" id="regCenterPass" placeholder="Wpisz hasło ośrodka" />
-          </div>
-          <div class="form-group">
-            <label for="regCenterEvaluators">Egzaminatorzy / nauczyciele oceniający (opcjonalnie)</label>
-            <input type="text" id="regCenterEvaluators" placeholder="np. Jan Kowalski, Maria Nowak" />
           </div>
         </div>
 
@@ -2369,7 +2377,6 @@
     const random40NoTimerBtn = document.getElementById("random40NoTimerBtn");
     const submitUserExamBtn = document.getElementById("submitUserExamBtn");
 
-    // Kadra + pływające okna
     const openAddTeacherFloatingBtn = document.getElementById("openAddTeacherFloatingBtn");
     const openAddExaminerFloatingBtn = document.getElementById("openAddExaminerFloatingBtn");
     const openAssignSessionFloatingBtn = document.getElementById("openAssignSessionFloatingBtn");
@@ -2410,7 +2417,6 @@
     const closeFloatingNoticeBtn = document.getElementById("closeFloatingNoticeBtn");
     const okFloatingNoticeBtn = document.getElementById("okFloatingNoticeBtn");
 
-    // Pozostałe DOM CKE
     const candidateFormTitle = document.getElementById("candidateFormTitle");
     const cancelEditCandidateBtn = document.getElementById("cancelEditCandidateBtn");
     const createCandidateForm = document.getElementById("createCandidateForm");
@@ -2429,7 +2435,6 @@
     const centerNameInput = document.getElementById("centerNameInput");
     const centerLoginInput = document.getElementById("centerLoginInput");
     const centerPassInput = document.getElementById("centerPassInput");
-    const centerEvaluatorsInput = document.getElementById("centerEvaluatorsInput");
     const generateCenterPassBtn = document.getElementById("generateCenterPassBtn");
     const saveCenterBtn = document.getElementById("saveCenterBtn");
     const centersListGrid = document.getElementById("centersListGrid");
@@ -2559,7 +2564,6 @@
       }
     }
 
-    // Scalanie bez duplikatów: dopasowanie po id lub clientNonce
     function mergeUniqueById(remoteList, localList) {
       const resultMap = new Map();
       for (const r of remoteList) {
@@ -2646,9 +2650,57 @@
       return mergeUniqueById(firestoreSubmissions, localSubmissions);
     }
 
-    // W ocenianiu wyświetlamy wyłącznie arkusze z sesji egzaminacyjnych (nie z trybu głównej strony)
     function getSessionExamSubmissions() {
       return getAllSubmissions().filter(s => s && s.kind === "session_exam");
+    }
+
+    // Zwraca ujednoliconą listę egzaminatorów i nauczycieli przypisanych do konkretnego ośrodka
+    function getStaffEntriesForCenter(center) {
+      if (!center) return [];
+      const entries = [];
+      const seen = new Set();
+
+      const staffList = getAllStaff();
+      for (const person of staffList) {
+        const matchesId = center.id && person.centerId && String(person.centerId) === String(center.id);
+        const matchesName = center.name && person.centerName &&
+          person.centerName.trim().toLowerCase() === center.name.trim().toLowerCase();
+
+        if (matchesId || matchesName) {
+          const fullName = `${person.firstName || ""} ${person.lastName || ""}`.trim() || person.login || "Pracownik";
+          const roleLabel = person.role === "egzaminator" ? "Egzaminator" : "Nauczyciel";
+          const sessions = Array.isArray(person.assignedSessions) ? person.assignedSessions : [];
+          const key = fullName.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            entries.push({
+              name: fullName,
+              roleLabel,
+              login: person.login || "",
+              sessions
+            });
+          }
+        }
+      }
+
+      if (Array.isArray(center.evaluators)) {
+        for (const rawEval of center.evaluators) {
+          const clean = String(rawEval || "").trim();
+          if (!clean) continue;
+          const key = clean.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            entries.push({
+              name: clean,
+              roleLabel: "",
+              login: "",
+              sessions: []
+            });
+          }
+        }
+      }
+
+      return entries;
     }
 
     function slugifyCategoryId(name) {
@@ -2731,7 +2783,7 @@
         .replace(/'/g, "&#039;");
     }
 
-    // ==================== PŁYWAJĄCE OKNA (OPEN / CLOSE / DRAG / ESC) ====================
+    // ==================== PŁYWAJĄCE OKNA ====================
     function openFloatingModal(modalEl, boxEl) {
       if (boxEl) {
         boxEl.style.position = "";
@@ -2878,18 +2930,6 @@
       }
     }
 
-    function refreshStaffCredentialsInputs() {
-      staffGeneratedLoginInput.value = generateStaffLogin(
-        staffFirstNameInput.value,
-        staffLastNameInput.value,
-        staffRoleSelect.value,
-        editingStaffId
-      );
-      if (!editingStaffId || !staffGeneratedPassInput.value) {
-        staffGeneratedPassInput.value = generateRandomPassword(10);
-      }
-    }
-
     staffFirstNameInput.addEventListener("input", () => {
       staffGeneratedLoginInput.value = generateStaffLogin(
         staffFirstNameInput.value,
@@ -2997,6 +3037,7 @@
       }
 
       renderStaffTable();
+      renderCentersList();
       showToast(`Usunięto konto: ${person.firstName} ${person.lastName}`);
     };
 
@@ -3012,8 +3053,8 @@
 
       const centerObj = getAllCenters().find(c => c.name === centerName);
       const wasEditing = Boolean(editingStaffId);
-
       const existing = wasEditing ? getAllStaff().find(s => s.id === editingStaffId) : null;
+
       const recordData = {
         firstName,
         lastName,
@@ -3026,11 +3067,10 @@
         assignedSessions: existing?.assignedSessions || []
       };
 
-      let savedRecord = null;
       if (wasEditing) {
-        savedRecord = { id: editingStaffId, ...recordData };
+        const updatedPerson = { id: editingStaffId, ...recordData };
         localStaff = localStaff.some(s => s.id === editingStaffId)
-          ? localStaff.map(s => s.id === editingStaffId ? savedRecord : s)
+          ? localStaff.map(s => s.id === editingStaffId ? updatedPerson : s)
           : localStaff;
         firestoreStaff = firestoreStaff.map(s => s.id === editingStaffId ? { ...s, ...recordData } : s);
         saveLocalList(LOCAL_STAFF_KEY, localStaff);
@@ -3042,7 +3082,7 @@
         }
       } else {
         const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
-        savedRecord = {
+        const createdPerson = {
           id: `staff_${Date.now()}_${generateRandomDigits(3)}`,
           ...recordData,
           clientNonce
@@ -3050,27 +3090,16 @@
 
         try {
           const ref = await addDoc(staffCol, { ...recordData, clientNonce, createdAt: serverTimestamp() });
-          savedRecord.id = ref.id;
+          createdPerson.id = ref.id;
         } catch {
-          localStaff = [savedRecord, ...localStaff];
+          localStaff = [createdPerson, ...localStaff];
           saveLocalList(LOCAL_STAFF_KEY, localStaff);
-        }
-      }
-
-      // Synchronizujemy także listę kadry w wybranym ośrodku, jeśli ośrodek istnieje
-      if (centerObj) {
-        const fullLabel = `${firstName} ${lastName} (${role === "egzaminator" ? "egzaminator" : "nauczyciel"})`;
-        const nextEvals = Array.from(new Set([...(centerObj.evaluators || []), fullLabel]));
-        try {
-          await updateDoc(doc(db, "egzamin_placowki", centerObj.id), { evaluators: nextEvals });
-        } catch {
-          localCenters = localCenters.map(c => c.id === centerObj.id ? { ...c, evaluators: nextEvals } : c);
-          saveLocalList(LOCAL_CENTER_KEY, localCenters);
         }
       }
 
       closeFloatingModal(staffFloatingModal);
       renderCkeSelectsAndLists();
+      updateCandidateBanner();
 
       openFloatingNotice(
         wasEditing ? "Zaktualizowano konto kadry" : "✓ Konto założone i przypisane do ośrodka",
@@ -3245,6 +3274,7 @@
       saveLocalList(LOCAL_STAFF_KEY, localStaff);
       closeFloatingModal(assignSessionFloatingModal);
       renderStaffTable();
+      renderCentersList();
       openFloatingNotice(
         "✓ Przypisano sesję",
         `<p>Przypisano sesję <strong>${escapeHtml(label)}</strong> dla <strong>${targetIds.length}</strong> wybranych użytkowników.</p>`
@@ -3306,16 +3336,11 @@
 
     cancelEditCenterBtn.addEventListener("click", resetCenterForm);
 
-    async function registerOrUpdateCenterRecord({ name, login, password, evaluatorsText, targetId = null }) {
+    async function registerOrUpdateCenterRecord({ name, login, password, targetId = null }) {
       const trimmedName = String(name || "").trim();
       const trimmedLogin = String(login || "").trim();
       const trimmedPass = String(password || "").trim();
       if (!trimmedName || !trimmedLogin || !trimmedPass) return null;
-
-      const evaluators = String(evaluatorsText || "")
-        .split(",")
-        .map(x => x.trim())
-        .filter(Boolean);
 
       if (targetId) {
         const existing = getAllCenters().find(c => c.id === targetId);
@@ -3324,8 +3349,7 @@
           id: targetId,
           name: trimmedName,
           login: trimmedLogin,
-          password: trimmedPass,
-          evaluators
+          password: trimmedPass
         };
 
         localCenters = localCenters.map(c => c.id === targetId ? updated : c);
@@ -3336,8 +3360,7 @@
           await updateDoc(doc(db, "egzamin_placowki", targetId), {
             name: trimmedName,
             login: trimmedLogin,
-            password: trimmedPass,
-            evaluators
+            password: trimmedPass
           });
         } catch {
           // ignore
@@ -3355,7 +3378,7 @@
         name: trimmedName,
         login: trimmedLogin,
         password: trimmedPass,
-        evaluators
+        evaluators: []
       };
 
       try {
@@ -3363,7 +3386,7 @@
           name: trimmedName,
           login: trimmedLogin,
           password: trimmedPass,
-          evaluators,
+          evaluators: [],
           clientNonce,
           createdAt: serverTimestamp()
         });
@@ -3384,7 +3407,6 @@
         name: centerNameInput.value,
         login: centerLoginInput.value,
         password: centerPassInput.value,
-        evaluatorsText: centerEvaluatorsInput.value,
         targetId: editingCenterId
       });
       if (result) {
@@ -3400,7 +3422,6 @@
       centerNameInput.value = center.name || "";
       centerLoginInput.value = center.login || "";
       centerPassInput.value = center.password || "";
-      centerEvaluatorsInput.value = (center.evaluators || []).join(", ");
       centerFormTitle.textContent = `✏️ Edycja placówki: ${center.name}`;
       saveCenterBtn.textContent = "💾 Zapisz zmiany placówki";
       cancelEditCenterBtn.style.display = "inline-flex";
@@ -3433,23 +3454,6 @@
       showToast(`Usunięto placówkę: ${center.name}`);
     };
 
-    window.assignEvaluatorToCenter = async (centerId) => {
-      const center = getAllCenters().find(c => c.id === centerId);
-      if (!center) return;
-      const person = prompt(`Dodaj egzaminatora lub nauczyciela do placówki "${center.name}":`);
-      if (!person || !person.trim()) return;
-
-      const updatedEvaluators = Array.from(new Set([...(center.evaluators || []), person.trim()]));
-      try {
-        await updateDoc(doc(db, "egzamin_placowki", center.id), { evaluators: updatedEvaluators });
-      } catch {
-        localCenters = localCenters.map(c => c.id === center.id ? { ...c, evaluators: updatedEvaluators } : c);
-        saveLocalList(LOCAL_CENTER_KEY, localCenters);
-        renderCentersList();
-      }
-      showToast(`Przypisano oceniającego: ${person.trim()}`);
-    };
-
     function renderCentersList() {
       const list = getAllCenters();
       if (list.length === 0) {
@@ -3457,16 +3461,27 @@
         return;
       }
       centersListGrid.innerHTML = list.map(c => {
-        const evals = (c.evaluators || []).length ? c.evaluators.join(", ") : "Brak przypisanych";
+        const staffEntries = getStaffEntriesForCenter(c);
+        const staffHtml = staffEntries.length
+          ? `<div class="center-staff-list">${staffEntries.map(st => {
+              const rolePart = st.roleLabel ? ` (${escapeHtml(st.roleLabel)})` : "";
+              const loginPart = st.login ? ` • login: <code>${escapeHtml(st.login)}</code>` : "";
+              const sessPart = st.sessions?.length ? ` • sesje: ${escapeHtml(st.sessions.join(", "))}` : "";
+              return `<div class="center-staff-item"><strong>${escapeHtml(st.name)}</strong>${rolePart}${loginPart}${sessPart}</div>`;
+            }).join("")}</div>`
+          : `<span style="color:var(--text-muted); font-size:0.8rem;">Brak przypisanych egzaminatorów lub nauczycieli</span>`;
+
         return `
           <div class="candidate-card">
             <strong>${escapeHtml(c.name)}</strong>
             <span>Login ośrodka: <strong>${escapeHtml(c.login)}</strong></span>
             <span>Hasło ośrodka: <strong>${escapeHtml(c.password)}</strong></span>
-            <span>Egzaminatorzy / nauczyciele: ${escapeHtml(evals)}</span>
+            <div>
+              <strong>Egzaminatorzy / nauczyciele:</strong>
+              ${staffHtml}
+            </div>
             <div class="card-crud-actions">
               <button type="button" class="btn-glass" style="padding:0.3rem 0.6rem; font-size:0.76rem;" onclick="startEditCenter('${escapeHtml(c.id)}')">✏️ Edytuj</button>
-              <button type="button" class="btn-glass" style="padding:0.3rem 0.6rem; font-size:0.76rem;" onclick="assignEvaluatorToCenter('${escapeHtml(c.id)}')">+ Kadra</button>
               <button type="button" class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.76rem;" onclick="deleteCenter('${escapeHtml(c.id)}')">🗑️ Usuń</button>
             </div>
           </div>
@@ -3836,18 +3851,19 @@
           : "Przypisana sesja: brak przypisanej sesji.";
         startAssignedSessionBtn.style.display = sess ? "inline-flex" : "none";
       } else if (loggedCenter) {
-        const evals = (loggedCenter.evaluators || []).length ? loggedCenter.evaluators.join(", ") : "Brak przypisanych";
+        const centerRecord = getAllCenters().find(c => c.id === loggedCenter.id) || loggedCenter;
+        const staffNames = getStaffEntriesForCenter(centerRecord).map(x => x.name);
         candidateBannerCard.classList.add("visible");
-        candidateBannerTitle.textContent = `Ośrodek egzaminacyjny: ${loggedCenter.name}`;
-        candidateBannerCenter.textContent = `Nazwa ośrodka: ${loggedCenter.name} (login: ${loggedCenter.login})`;
-        candidateBannerSession.textContent = `Egzaminatorzy / nauczyciele oceniający: ${evals}`;
+        candidateBannerTitle.textContent = `Ośrodek egzaminacyjny: ${centerRecord.name}`;
+        candidateBannerCenter.textContent = `Nazwa ośrodka: ${centerRecord.name} (login: ${centerRecord.login})`;
+        candidateBannerSession.textContent = `Egzaminatorzy / nauczyciele: ${staffNames.length ? staffNames.join(", ") : "Brak przypisanych"}`;
         startAssignedSessionBtn.style.display = "none";
       } else {
         candidateBannerCard.classList.remove("visible");
       }
     }
 
-    // ==================== PUBLICZNY WIDOK WYNIKU (#wynik-id-losowe cyfry) ====================
+    // ==================== PUBLICZNY WIDOK WYNIKU ====================
     function parseResultHash() {
       const h = window.location.hash || "";
       const match = h.match(/^#wynik-([A-Za-z0-9_-]+)-(\d+)$/);
@@ -3955,7 +3971,7 @@
       renderPublicResultFromHash();
     });
 
-    // ==================== OCENIANIE (TYLKO ARKUSZE SESJI, BEZ WYNIKÓW ZE STRONY GŁÓWNEJ) ====================
+    // ==================== OCENIANIE ====================
     function renderSubmissionsDropdown() {
       const subs = getSessionExamSubmissions();
       const prev = submissionsSelect.value;
@@ -4940,13 +4956,11 @@
         const cName = document.getElementById("regCenterName").value.trim();
         const cLogin = document.getElementById("regCenterLogin").value.trim();
         const cPass = document.getElementById("regCenterPass").value.trim();
-        const cEvals = document.getElementById("regCenterEvaluators").value.trim();
 
         const createdCenter = await registerOrUpdateCenterRecord({
           name: cName,
           login: cLogin,
-          password: cPass,
-          evaluatorsText: cEvals
+          password: cPass
         });
         if (!createdCenter) {
           registerError.textContent = "Wypełnij nazwę, login i hasło ośrodka.";
@@ -5066,7 +5080,6 @@
       }
     };
 
-    // Subskrypcje Firestore
     const q = query(questionsCol, orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
       allQuestions = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
@@ -5121,6 +5134,8 @@
     onSnapshot(staffCol, (snapshot) => {
       firestoreStaff = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
       renderStaffTable();
+      renderCentersList();
+      updateCandidateBanner();
     }, () => {});
 
     onSnapshot(sessionsCol, (snapshot) => {
