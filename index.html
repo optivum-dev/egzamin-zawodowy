@@ -1007,6 +1007,45 @@
       margin-top: 0.9rem;
     }
 
+    .panel-question-manager {
+      margin-top: 1.35rem;
+      padding: 1.15rem;
+      border-radius: 15px;
+      background: rgba(9, 14, 26, 0.65);
+      border: 1px solid var(--glass-border);
+    }
+
+    .panel-q-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: 12px;
+      background: rgba(18, 27, 46, 0.78);
+      border: 1px solid var(--glass-border);
+      margin-top: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-q-main {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .panel-q-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #f8fafc;
+      margin-top: 0.25rem;
+    }
+
+    .panel-q-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
     .staff-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -1579,12 +1618,12 @@
       </div>
     </section>
 
-    <!-- PANEL EGZAMINATORA / KADRY / OŚRODKA -->
+    <!-- PANEL EGZAMINATORA / NAUCZYCIELA / OŚRODKA -->
     <section id="adminPanel" class="glass-card">
       <div class="admin-top">
         <div>
-          <h2 id="formHeading" style="font-size:1.25rem;">🛠️ Panel zarządzania bazą i egzaminami</h2>
-          <p id="adminPanelSubtitle" style="font-size:0.85rem; color:var(--text-muted);">Edycja i usuwanie pytań oraz obsługa modułu egzaminacyjnego.</p>
+          <h2 id="formHeading" style="font-size:1.25rem;">🛠️ Panel egzaminatora, nauczyciela i ośrodka</h2>
+          <p id="adminPanelSubtitle" style="font-size:0.85rem; color:var(--text-muted);">Dodawanie, edycja i usuwanie pytań z bazy oraz obsługa modułu egzaminacyjnego.</p>
         </div>
         <div class="admin-tools">
           <button type="button" id="cancelEditBtn" class="btn-glass" style="display:none;">Anuluj edycję</button>
@@ -1700,6 +1739,20 @@
             <button type="submit" id="saveQuestionBtn" class="btn-success">➕ Zapisz pytanie w bazie</button>
           </div>
         </form>
+
+        <!-- LISTA PYTAŃ W PANELU (EDYCJA I USUWANIE Z BAZY) -->
+        <div class="panel-question-manager">
+          <div class="active-qual-banner" style="margin-bottom:0.5rem; padding-bottom:0.6rem;">
+            <div>
+              <h3 style="font-size:1.05rem; color:#7dd3fc;">🗂️ Lista pytań w bazie — edycja i usuwanie (<span id="panelQuestionsCount">0</span>)</h3>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.15rem;">
+                Dostępne dla konta egzaminatora, nauczyciela oraz ośrodka egzaminacyjnego.
+              </p>
+            </div>
+            <input type="text" id="panelQuestionSearchInput" placeholder="Filtruj pytania w bazie..." style="min-width:220px;" />
+          </div>
+          <div id="panelQuestionsList"></div>
+        </div>
       </div>
 
       <!-- OSOBNY EKRAN MODUŁU EGZAMINACYJNEGO -->
@@ -2488,6 +2541,7 @@
     let selectedQualification = null;
     let pendingQualificationForModal = null;
     let searchQuery = "";
+    let panelQuestionSearchQuery = "";
     let showOnlyWrong = false;
     let isRandomMode = false;
     let randomSubset = [];
@@ -2549,6 +2603,10 @@
     const switchAdminCkeBtn = document.getElementById("switchAdminCkeBtn");
     const adminBaseSection = document.getElementById("adminBaseSection");
     const egzaminatorCkeSection = document.getElementById("egzaminator-cke");
+
+    const panelQuestionsCount = document.getElementById("panelQuestionsCount");
+    const panelQuestionSearchInput = document.getElementById("panelQuestionSearchInput");
+    const panelQuestionsList = document.getElementById("panelQuestionsList");
 
     const random40NoTimerBtn = document.getElementById("random40NoTimerBtn");
     const randomSetModal = document.getElementById("randomSetModal");
@@ -2828,6 +2886,7 @@
 
     function syncAllQuestions() {
       allQuestions = mergeUniqueById(firestoreQuestions, localQuestions);
+      renderPanelQuestionsManager();
     }
 
     function generateRandomDigits(len = 6) {
@@ -3121,6 +3180,8 @@
       egzaminatorCkeSection.classList.toggle("active", isCke);
       if (isCke) {
         renderCkeSelectsAndLists();
+      } else {
+        renderPanelQuestionsManager();
       }
     }
 
@@ -3138,6 +3199,63 @@
         renderCkeSelectsAndLists();
       });
     });
+
+    // ==================== LISTA PYTAŃ W PANELU (EDYCJA I USUWANIE) ====================
+    panelQuestionSearchInput.addEventListener("input", (e) => {
+      panelQuestionSearchQuery = e.target.value || "";
+      renderPanelQuestionsManager();
+    });
+
+    function renderPanelQuestionsManager() {
+      if (!panelQuestionsList || !panelQuestionsCount) return;
+      if (!canManageQuestionsAndBase()) {
+        panelQuestionsCount.textContent = "0";
+        panelQuestionsList.innerHTML = "";
+        return;
+      }
+
+      const qTerm = panelQuestionSearchQuery.trim().toLowerCase();
+      const filtered = qTerm
+        ? allQuestions.filter(qItem =>
+            (qItem.text && qItem.text.toLowerCase().includes(qTerm)) ||
+            (qItem.qualification && qItem.qualification.toLowerCase().includes(qTerm)) ||
+            (qItem.category && qItem.category.toLowerCase().includes(qTerm))
+          )
+        : allQuestions;
+
+      panelQuestionsCount.textContent = String(filtered.length);
+
+      if (filtered.length === 0) {
+        panelQuestionsList.innerHTML = `
+          <div class="empty-state" style="padding:1.2rem;">
+            Brak pytań spełniających kryteria w bazie.
+          </div>`;
+        return;
+      }
+
+      panelQuestionsList.innerHTML = filtered.slice(0, 100).map((qItem, idx) => {
+        const meta = getCategoryMeta(qItem.category);
+        return `
+          <div class="panel-q-item">
+            <div class="panel-q-main">
+              <div class="badges">
+                <span class="question-index-pill">#${idx + 1}</span>
+                <span class="badge ${meta.badgeClass}">${escapeHtml(meta.label)}</span>
+                ${qItem.qualification ? `<span class="badge badge-qual">${escapeHtml(qItem.qualification)}</span>` : ""}
+                <span class="badge badge-tele">Poprawna: ${escapeHtml(qItem.correct || "A")}</span>
+              </div>
+              <div class="panel-q-title">${escapeHtml(qItem.text || "")}</div>
+            </div>
+            <div class="panel-q-actions">
+              <button type="button" class="btn-glass" style="padding:0.36rem 0.72rem; font-size:0.8rem;"
+                onclick="startEditQuestion('${escapeHtml(qItem.id)}')">✏️ Edytuj</button>
+              <button type="button" class="btn-danger" style="padding:0.36rem 0.72rem; font-size:0.8rem;"
+                onclick="deleteQuestion('${escapeHtml(qItem.id)}')">🗑️ Usuń</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
     // ==================== DANE OŚRODKA EGZAMINACYJNEGO ====================
     function openLoggedCenterDetailsModal() {
@@ -5326,7 +5444,7 @@
       addQuestionForm.reset();
       clearImageInput();
       renderCategoryControls();
-      formHeading.textContent = "🛠️ Panel zarządzania bazą i egzaminami";
+      formHeading.textContent = "🛠️ Panel egzaminatora, nauczyciela i ośrodka";
       saveQuestionBtn.textContent = "➕ Zapisz pytanie w bazie";
       cancelEditBtn.style.display = "none";
     }
@@ -5357,10 +5475,11 @@
       document.getElementById("qExplanation").value = qItem.explanation || "";
       setImagePreview(qItem.imageData || "");
 
-      formHeading.textContent = "✏️ Edytuj pytanie";
+      formHeading.textContent = "✏️ Edytuj pytanie w bazie";
       saveQuestionBtn.textContent = "💾 Zapisz zmiany";
       cancelEditBtn.style.display = "inline-flex";
       adminPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("qText").focus();
     };
 
     exportJsonBtn.addEventListener("click", () => {
@@ -5453,178 +5572,115 @@
         case "auth/user-not-found":
         case "auth/wrong-password":
           return "Nieprawidłowy adres e-mail, login lub hasło.";
+        case "auth/too-many-requests":
+          return "Zbyt wiele prób logowania. Odczekaj chwilę i spróbuj ponownie.";
         default:
-          return "Błąd uwierzytelniania Firebase.";
+          return err?.message || "Wystąpił błąd uwierzytelniania.";
       }
     }
 
-    function syncRegisterRoleFields() {
-      const isCenter = regRoleSelect.value === "center";
-      regExaminerFields.style.display = isCenter ? "none" : "flex";
-      regCenterFields.style.display = isCenter ? "flex" : "none";
-      document.getElementById("regEmail").required = !isCenter;
-      document.getElementById("regPassword").required = !isCenter;
-
-      ["regCenterName", "regCenterLogin", "regCenterPass", "regCenterAddress", "regCenterPhone", "regCenterEmail", "regCenterNip", "regCenterRegon9", "regCenterRegon14", "regCenterKrs"]
-        .forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.required = isCenter;
-        });
-
-      registerSubmitBtn.textContent = isCenter
-        ? "Wyślij wniosek o akceptację ośrodka"
-        : "Utwórz nowe konto";
-    }
-
-    regRoleSelect.addEventListener("change", syncRegisterRoleFields);
-
-    function setAuthScreen(mode) {
+    function setAuthScreen(screen) {
       loginError.style.display = "none";
       candidateLoginError.style.display = "none";
       centerLoginError.style.display = "none";
       registerError.style.display = "none";
 
-      switchToLoginBtn.classList.toggle("active", mode === "login");
-      switchToCandidateBtn.classList.toggle("active", mode === "candidate");
-      switchToCenterBtn.classList.toggle("active", mode === "center");
-      switchToRegisterBtn.classList.toggle("active", mode === "register");
+      switchToLoginBtn.classList.toggle("active", screen === "login");
+      switchToCandidateBtn.classList.toggle("active", screen === "candidate");
+      switchToCenterBtn.classList.toggle("active", screen === "center");
+      switchToRegisterBtn.classList.toggle("active", screen === "register");
 
-      loginScreenForm.classList.toggle("active", mode === "login");
-      candidateLoginForm.classList.toggle("active", mode === "candidate");
-      centerLoginForm.classList.toggle("active", mode === "center");
-      registerScreenForm.classList.toggle("active", mode === "register");
+      loginScreenForm.classList.toggle("active", screen === "login");
+      candidateLoginForm.classList.toggle("active", screen === "candidate");
+      centerLoginForm.classList.toggle("active", screen === "center");
+      registerScreenForm.classList.toggle("active", screen === "register");
 
-      if (mode === "candidate") {
-        authIconBadge.textContent = "🎓";
-        modalTitle.textContent = "Logowanie zdającego";
-        modalSubtitle.textContent = "Wpisz login i hasło nadane przez egzaminatora.";
-      } else if (mode === "center") {
-        authIconBadge.textContent = "🏫";
-        modalTitle.textContent = "Logowanie ośrodka";
-        modalSubtitle.textContent = "Zaloguj się na zatwierdzone konto ośrodka egzaminacyjnego.";
-      } else if (mode === "register") {
+      if (screen === "register") {
         authIconBadge.textContent = "📝";
         modalTitle.textContent = "Rejestracja";
-        modalSubtitle.textContent = "Załóż konto egzaminatora lub wyślij wniosek dla ośrodka.";
-        syncRegisterRoleFields();
+        modalSubtitle.textContent = "Załóż konto egzaminatora lub złóż wniosek o konto ośrodka.";
+      } else if (screen === "candidate") {
+        authIconBadge.textContent = "🎓";
+        modalTitle.textContent = "Logowanie zdającego";
+        modalSubtitle.textContent = "Zaloguj się loginem i hasłem otrzymanym od egzaminatora.";
+      } else if (screen === "center") {
+        authIconBadge.textContent = "🏫";
+        modalTitle.textContent = "Logowanie ośrodka egzaminacyjnego";
+        modalSubtitle.textContent = "Dostęp dla zatwierdzonych ośrodków egzaminacyjnych i szkół.";
       } else {
         authIconBadge.textContent = "🔐";
-        modalTitle.textContent = "Logowanie egzaminatora / kadry";
-        modalSubtitle.textContent = "Zaloguj się jako egzaminator lub nauczyciel / egzaminator kadry.";
+        modalTitle.textContent = "Logowanie — Egzaminator / Kadra";
+        modalSubtitle.textContent = "Zaloguj się na konto egzaminatora lub kadry (nauczyciel / egzaminator).";
       }
     }
 
-    function openAuthModal(mode = "login") {
-      setAuthScreen(mode);
+    regRoleSelect.addEventListener("change", () => {
+      const isCenter = regRoleSelect.value === "center";
+      regExaminerFields.style.display = isCenter ? "none" : "flex";
+      regCenterFields.style.display = isCenter ? "flex" : "none";
+      document.getElementById("regEmail").required = !isCenter;
+      document.getElementById("regPassword").required = !isCenter;
+    });
+
+    openLoginScreenBtn.addEventListener("click", () => {
+      setAuthScreen("login");
       openFloatingModal(authModal, document.getElementById("authModalBox"));
-    }
+      setTimeout(() => document.getElementById("loginEmail").focus(), 40);
+    });
 
-    function refreshAuthHeaderUI() {
-      const anySession = isAnyUserLoggedIn();
-      if (isLoggedIn) {
-        adminPanel.classList.add("active");
-        adminStatusBadge.style.display = "inline-flex";
-        adminStatusBadge.textContent = `● Egzaminator: ${auth.currentUser?.displayName || auth.currentUser?.email}`;
-        openLoginScreenBtn.style.display = "none";
-        openRegisterScreenBtn.style.display = "none";
-        centerDataBtn.style.display = "none";
-        logoutBtn.style.display = "inline-flex";
-        renderCkeSelectsAndLists();
-      } else if (loggedStaff) {
-        adminPanel.classList.add("active");
-        adminStatusBadge.style.display = "inline-flex";
-        const rLabel = loggedStaff.role === "egzaminator" ? "Egzaminator" : "Nauczyciel";
-        adminStatusBadge.textContent = `● ${rLabel}: ${loggedStaff.firstName} ${loggedStaff.lastName}`;
-        openLoginScreenBtn.style.display = "none";
-        openRegisterScreenBtn.style.display = "none";
-        centerDataBtn.style.display = "none";
-        logoutBtn.style.display = "inline-flex";
-        renderCkeSelectsAndLists();
-      } else if (loggedCenter && isCenterApproved(loggedCenter)) {
-        adminPanel.classList.add("active");
-        adminStatusBadge.style.display = "inline-flex";
-        adminStatusBadge.textContent = `● Ośrodek: ${loggedCenter.name}`;
-        openLoginScreenBtn.style.display = "none";
-        openRegisterScreenBtn.style.display = "none";
-        centerDataBtn.style.display = "inline-flex";
-        logoutBtn.style.display = "inline-flex";
-        renderCkeSelectsAndLists();
-      } else if (loggedCandidate) {
-        adminPanel.classList.remove("active");
-        adminStatusBadge.style.display = "inline-flex";
-        const clsList = getPersonClasses(loggedCandidate);
-        adminStatusBadge.textContent = `● Zdający: ${loggedCandidate.name || loggedCandidate.login}${clsList.length ? ` (${clsList.join(", ")})` : ""}`;
-        openLoginScreenBtn.style.display = "none";
-        openRegisterScreenBtn.style.display = "none";
-        centerDataBtn.style.display = "none";
-        logoutBtn.style.display = "inline-flex";
-      } else {
-        loggedCenter = null;
-        adminPanel.classList.remove("active");
-        adminStatusBadge.style.display = "none";
-        openLoginScreenBtn.style.display = "inline-flex";
-        openRegisterScreenBtn.style.display = "inline-flex";
-        centerDataBtn.style.display = "none";
-        logoutBtn.style.display = "none";
-        resetFormMode();
-      }
+    openRegisterScreenBtn.addEventListener("click", () => {
+      setAuthScreen("register");
+      openFloatingModal(authModal, document.getElementById("authModalBox"));
+      setTimeout(() => {
+        if (regRoleSelect.value === "center") {
+          document.getElementById("regCenterName").focus();
+        } else {
+          document.getElementById("regName").focus();
+        }
+      }, 40);
+    });
 
-      if (anySession && !selectedQualification) {
-        qualificationPickerSection.style.display = "none";
-      }
-
-      updateCandidateBanner();
-      syncWorkspaceVisibility();
-      if (selectedQualification) {
-        renderQuestions();
-      }
-    }
-
-    openLoginScreenBtn.addEventListener("click", () => openAuthModal("login"));
-    openRegisterScreenBtn.addEventListener("click", () => openAuthModal("register"));
-    closeAuthModal.addEventListener("click", () => closeFloatingModal(authModal));
     switchToLoginBtn.addEventListener("click", () => setAuthScreen("login"));
     switchToCandidateBtn.addEventListener("click", () => setAuthScreen("candidate"));
     switchToCenterBtn.addEventListener("click", () => setAuthScreen("center"));
     switchToRegisterBtn.addEventListener("click", () => setAuthScreen("register"));
+    closeAuthModal.addEventListener("click", () => closeFloatingModal(authModal));
 
     loginScreenForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       loginError.style.display = "none";
       const identifier = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
+      const pass = document.getElementById("loginPassword").value;
       loginSubmitBtn.disabled = true;
       loginSubmitBtn.textContent = "Logowanie...";
 
+      const staffMatch = getAllStaff().find(
+        s => String(s.login || "").trim().toLowerCase() === identifier.toLowerCase() && s.password === pass
+      );
+      if (staffMatch) {
+        loggedStaff = staffMatch;
+        loggedCandidate = null;
+        loggedCenter = null;
+        isLoggedIn = false;
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = "Zaloguj";
+        closeFloatingModal(authModal);
+        loginScreenForm.reset();
+        refreshAuthHeaderUI();
+        updateCandidateBanner();
+        renderPanelQuestionsManager();
+        showToast(`Zalogowano jako ${staffMatch.role === "egzaminator" ? "egzaminator" : "nauczyciel"}: ${staffMatch.firstName} ${staffMatch.lastName}`);
+        return;
+      }
+
       try {
-        if (identifier.includes("@")) {
-          await signInWithEmailAndPassword(auth, identifier, password);
-          loggedStaff = null;
-          loggedCandidate = null;
-          loggedCenter = null;
-          closeFloatingModal(authModal);
-          loginScreenForm.reset();
-          showToast("Zalogowano jako egzaminator.");
-          return;
-        }
-
-        const staffMatch = getAllStaff().find(
-          s => String(s.login || "").toLowerCase() === identifier.toLowerCase() && String(s.password || "") === password
-        );
-        if (staffMatch) {
-          loggedStaff = staffMatch;
-          loggedCandidate = null;
-          loggedCenter = null;
-          isLoggedIn = false;
-          closeFloatingModal(authModal);
-          loginScreenForm.reset();
-          refreshAuthHeaderUI();
-          showToast(`Zalogowano jako ${staffMatch.role === "egzaminator" ? "egzaminator" : "nauczyciel"}: ${staffMatch.firstName} ${staffMatch.lastName}`);
-          return;
-        }
-
-        loginError.textContent = "Nieprawidłowy e-mail, login kadry lub hasło.";
-        loginError.style.display = "block";
+        await signInWithEmailAndPassword(auth, identifier, pass);
+        loggedStaff = null;
+        loggedCandidate = null;
+        loggedCenter = null;
+        closeFloatingModal(authModal);
+        loginScreenForm.reset();
+        showToast("Zalogowano na konto egzaminatora.");
       } catch (err) {
         loginError.textContent = mapAuthError(err);
         loginError.style.display = "block";
@@ -5637,59 +5693,63 @@
     candidateLoginForm.addEventListener("submit", (e) => {
       e.preventDefault();
       candidateLoginError.style.display = "none";
-      const loginVal = document.getElementById("candAuthLogin").value.trim();
-      const passVal = document.getElementById("candAuthPassword").value;
+      const login = document.getElementById("candAuthLogin").value.trim();
+      const pass = document.getElementById("candAuthPassword").value;
 
-      const match = getAllCandidates().find(
-        c => String(c.login || "").toLowerCase() === loginVal.toLowerCase() && String(c.password || "") === passVal
+      const found = getAllCandidates().find(
+        c => String(c.login || "").trim() === login && String(c.password || "") === pass
       );
 
-      if (!match) {
+      if (!found) {
         candidateLoginError.textContent = "Nieprawidłowy login lub hasło zdającego.";
         candidateLoginError.style.display = "block";
         return;
       }
 
-      loggedCandidate = match;
-      loggedStaff = null;
+      loggedCandidate = found;
       loggedCenter = null;
+      loggedStaff = null;
       isLoggedIn = false;
       closeFloatingModal(authModal);
       candidateLoginForm.reset();
       refreshAuthHeaderUI();
-      showToast(`Zalogowano jako zdający: ${match.name || match.login}`);
+      updateCandidateBanner();
+      renderPanelQuestionsManager();
+      showToast(`Zalogowano jako zdający: ${found.name || found.login}`);
     });
 
     centerLoginForm.addEventListener("submit", (e) => {
       e.preventDefault();
       centerLoginError.style.display = "none";
-      const loginVal = document.getElementById("centerAuthLogin").value.trim();
-      const passVal = document.getElementById("centerAuthPassword").value;
+      const login = document.getElementById("centerAuthLogin").value.trim();
+      const pass = document.getElementById("centerAuthPassword").value;
 
-      const match = getAllCenters().find(
-        c => String(c.login || "").toLowerCase() === loginVal.toLowerCase() && String(c.password || "") === passVal
+      const found = getAllCenters().find(
+        c => String(c.login || "").trim() === login && String(c.password || "") === pass
       );
 
-      if (!match) {
-        centerLoginError.textContent = "Nieprawidłowy login lub hasło ośrodka.";
+      if (!found) {
+        centerLoginError.textContent = "Nieprawidłowy login lub hasło ośrodka egzaminacyjnego.";
         centerLoginError.style.display = "block";
         return;
       }
 
-      if (!isCenterApproved(match)) {
-        centerLoginError.textContent = "Konto ośrodka oczekuje na zatwierdzenie przez egzaminatora.";
+      if (!isCenterApproved(found)) {
+        centerLoginError.textContent = "Konto tego ośrodka oczekuje na zatwierdzenie przez egzaminatora.";
         centerLoginError.style.display = "block";
         return;
       }
 
-      loggedCenter = match;
+      loggedCenter = found;
       loggedCandidate = null;
       loggedStaff = null;
       isLoggedIn = false;
       closeFloatingModal(authModal);
       centerLoginForm.reset();
       refreshAuthHeaderUI();
-      showToast(`Zalogowano jako ośrodek: ${match.name}`);
+      updateCandidateBanner();
+      renderPanelQuestionsManager();
+      showToast(`Zalogowano jako ośrodek: ${found.name}`);
     });
 
     registerScreenForm.addEventListener("submit", async (e) => {
@@ -5698,18 +5758,17 @@
 
       if (regRoleSelect.value === "center") {
         const fields = {
-          name: document.getElementById("regCenterName").value.trim(),
-          login: document.getElementById("regCenterLogin").value.trim(),
-          password: document.getElementById("regCenterPass").value.trim(),
-          address: document.getElementById("regCenterAddress").value.trim(),
-          phone: document.getElementById("regCenterPhone").value.trim(),
-          email: document.getElementById("regCenterEmail").value.trim(),
-          nip: document.getElementById("regCenterNip").value.trim(),
-          regon9: document.getElementById("regCenterRegon9").value.trim(),
-          regon14: document.getElementById("regCenterRegon14").value.trim(),
-          krs: document.getElementById("regCenterKrs").value.trim()
+          name: document.getElementById("regCenterName").value,
+          login: document.getElementById("regCenterLogin").value,
+          password: document.getElementById("regCenterPass").value,
+          address: document.getElementById("regCenterAddress").value,
+          phone: document.getElementById("regCenterPhone").value,
+          email: document.getElementById("regCenterEmail").value,
+          nip: document.getElementById("regCenterNip").value,
+          regon9: document.getElementById("regCenterRegon9").value,
+          regon14: document.getElementById("regCenterRegon14").value,
+          krs: document.getElementById("regCenterKrs").value
         };
-
         const errMsg = validateCenterRequiredFields(fields);
         if (errMsg) {
           registerError.textContent = errMsg;
@@ -5717,28 +5776,38 @@
           return;
         }
 
-        await registerOrUpdateCenterRecord({
-          ...fields,
-          pendingApproval: true
-        });
-        registerScreenForm.reset();
-        closeFloatingModal(authModal);
-        openFloatingNotice(
-          "⏳ Wniosek wysłany do akceptacji",
-          `<p>Wniosek konta ośrodka <strong>${escapeHtml(fields.name)}</strong> (login: <strong>${escapeHtml(fields.login)}</strong>) został zapisany i oczekuje na akceptację egzaminatora.</p>`
-        );
+        registerSubmitBtn.disabled = true;
+        registerSubmitBtn.textContent = "Wysyłanie wniosku...";
+        try {
+          await registerOrUpdateCenterRecord({
+            ...fields,
+            pendingApproval: true
+          });
+          closeFloatingModal(authModal);
+          registerScreenForm.reset();
+          openFloatingNotice(
+            "⏳ Wniosek o konto ośrodka zapisany",
+            `
+              <p>Wniosek dla ośrodka <strong>${escapeHtml(fields.name)}</strong> (login: <strong>${escapeHtml(fields.login)}</strong>) został zapisany.</p>
+              <p style="font-size:0.84rem; color:#fde68a;">Logowanie będzie aktywne po zatwierdzeniu konta przez egzaminatora.</p>
+            `
+          );
+        } finally {
+          registerSubmitBtn.disabled = false;
+          registerSubmitBtn.textContent = "Utwórz nowe konto";
+        }
         return;
       }
 
       const name = document.getElementById("regName").value.trim();
       const email = document.getElementById("regEmail").value.trim();
-      const password = document.getElementById("regPassword").value;
+      const pass = document.getElementById("regPassword").value;
 
       registerSubmitBtn.disabled = true;
       registerSubmitBtn.textContent = "Tworzenie konta...";
 
       try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
         if (name && cred.user) {
           await updateProfile(cred.user, { displayName: name });
         }
@@ -5758,20 +5827,66 @@
     });
 
     logoutBtn.addEventListener("click", async () => {
-      try {
-        if (auth.currentUser) {
-          await signOut(auth);
-        }
-      } catch {
-        // ignore
+      if (loggedCandidate || loggedCenter || loggedStaff) {
+        loggedCandidate = null;
+        loggedCenter = null;
+        loggedStaff = null;
+        refreshAuthHeaderUI();
+        updateCandidateBanner();
+        renderPanelQuestionsManager();
+        showToast("Wylogowano.");
+        return;
       }
-      isLoggedIn = false;
-      loggedStaff = null;
-      loggedCandidate = null;
-      loggedCenter = null;
-      refreshAuthHeaderUI();
-      showToast("Wylogowano.");
+      try {
+        await signOut(auth);
+        showToast("Wylogowano z trybu egzaminatora.");
+      } catch (err) {
+        console.error(err);
+        showToast("Błąd podczas wylogowania.");
+      }
     });
+
+    function refreshAuthHeaderUI() {
+      const anyLogged = isAnyUserLoggedIn();
+      openLoginScreenBtn.style.display = anyLogged ? "none" : "inline-flex";
+      openRegisterScreenBtn.style.display = anyLogged ? "none" : "inline-flex";
+      logoutBtn.style.display = anyLogged ? "inline-flex" : "none";
+
+      const isApprovedCenter = Boolean(loggedCenter && isCenterApproved(loggedCenter));
+      centerDataBtn.style.display = isApprovedCenter ? "inline-flex" : "none";
+
+      const canManage = canManageQuestionsAndBase();
+      adminPanel.classList.toggle("active", canManage);
+
+      if (canManage) {
+        renderCategoryControls();
+        renderCkeSelectsAndLists();
+        renderPanelQuestionsManager();
+      } else {
+        resetFormMode();
+        panelQuestionsList.innerHTML = "";
+        panelQuestionsCount.textContent = "0";
+      }
+
+      if (isLoggedIn) {
+        adminStatusBadge.style.display = "inline-flex";
+        adminStatusBadge.textContent = `● Egzaminator: ${auth.currentUser?.displayName || auth.currentUser?.email || "aktywny"}`;
+      } else if (loggedStaff) {
+        adminStatusBadge.style.display = "inline-flex";
+        const roleLabel = loggedStaff.role === "egzaminator" ? "Egzaminator" : "Nauczyciel";
+        adminStatusBadge.textContent = `● ${roleLabel}: ${loggedStaff.firstName} ${loggedStaff.lastName}`;
+      } else if (loggedCandidate) {
+        adminStatusBadge.style.display = "inline-flex";
+        adminStatusBadge.textContent = `● Zdający: ${loggedCandidate.name || loggedCandidate.login}`;
+      } else if (isApprovedCenter) {
+        adminStatusBadge.style.display = "inline-flex";
+        adminStatusBadge.textContent = `● Ośrodek: ${loggedCenter.name}`;
+      } else {
+        adminStatusBadge.style.display = "none";
+      }
+
+      syncWorkspaceVisibility();
+    }
 
     onAuthStateChanged(auth, (user) => {
       isLoggedIn = Boolean(user);
@@ -5781,13 +5896,93 @@
         loggedStaff = null;
       }
       refreshAuthHeaderUI();
+      updateCandidateBanner();
+      renderQuestions();
     });
 
-    // ==================== EGZAMIN I ZAKOŃCZENIE ====================
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    // ==================== EGZAMIN / TEST ====================
+    closeExamModal.addEventListener("click", () => {
+      pendingQualificationForModal = null;
+      closeFloatingModal(examModal);
+    });
+
+    startExamForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (window.location.hash) {
+        window.location.hash = "";
+        publicResultView.classList.remove("active");
+      }
+
+      const targetQual = pendingQualificationForModal || selectedQualification || "ALL";
+      const basePool = targetQual === "ALL"
+        ? allQuestions
+        : allQuestions.filter(item => (item.qualification || "").trim().toLowerCase() === targetQual.toLowerCase());
+
+      if (basePool.length === 0) {
+        showToast("Brak pytań w wybranej kwalifikacji.");
+        return;
+      }
+
+      const isTimed = examTimedModeSelect.value === "yes";
+      const minutes = parseInt(document.getElementById("examDurationMinutes").value, 10) || 15;
+      const requestedCount = parseInt(document.getElementById("examQuestionsCount").value, 10) || basePool.length;
+      const count = Math.min(Math.max(1, requestedCount), basePool.length);
+
+      stopExamTimer();
+      answeredMap.clear();
+      wrongIds.clear();
+      scoreCorrect = 0;
+      scoreTotal = 0;
+      showOnlyWrong = false;
+      onlyWrongBtn.classList.remove("active-filter");
+
+      selectedQualification = targetQual;
+      pendingQualificationForModal = null;
+      isSessionExamMode = false;
+      activeSessionTitle = "";
+
+      const shuffled = [...basePool].sort(() => Math.random() - 0.5).slice(0, count);
+      isRandomMode = true;
+      randomSubset = shuffled;
+      examQuestionIds = shuffled.map(x => x.id);
+
+      if (isTimed) {
+        isExamActive = true;
+        examSecondsLeft = minutes * 60;
+        finishExamBtn.style.display = "inline-flex";
+        examTimerBadge.classList.add("active");
+        examTimerBadge.classList.remove("danger");
+        updateTimerDisplay();
+        examInterval = setInterval(() => {
+          examSecondsLeft--;
+          updateTimerDisplay();
+          if (examSecondsLeft <= 0) {
+            finishExam(true);
+          }
+        }, 1000);
+      } else {
+        isExamActive = false;
+        finishExamBtn.style.display = "none";
+        examTimerBadge.classList.remove("active", "danger");
+      }
+
+      closeFloatingModal(examModal);
+      examSummaryCard.classList.remove("visible");
+      resetViewBtn.style.display = "inline-flex";
+      syncWorkspaceVisibility();
+      renderQuestions();
+      showToast(
+        isTimed
+          ? `Rozpoczęto test na czas (${minutes} min, ${count} pytań).`
+          : `Rozpoczęto test bez limitu czasu (${count} pytań).`
+      );
+    });
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(examSecondsLeft / 60);
+      const secs = examSecondsLeft % 60;
+      examTimerText.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      examTimerBadge.classList.toggle("danger", examSecondsLeft <= 60);
     }
 
     function stopExamTimer() {
@@ -5799,179 +5994,88 @@
       finishExamBtn.style.display = "none";
     }
 
-    function updateExamTimerUI() {
-      examTimerText.textContent = formatTime(examSecondsLeft);
-      examTimerBadge.classList.toggle("danger", examSecondsLeft <= 60);
-    }
-
-    function getCurrentPoolForQualification() {
-      if (!selectedQualification) return [];
-      if (String(selectedQualification).startsWith("SESSION:")) return sessionExamQuestions;
-      if (String(selectedQualification).startsWith("RANDOM-SET")) return randomSubset;
-      if (selectedQualification === "ALL") return allQuestions;
-      return allQuestions.filter(item =>
-        (item.qualification || "").trim().toLowerCase() === selectedQualification.toLowerCase()
-      );
-    }
-
-    startExamForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!pendingQualificationForModal) return;
-
-      const timed = examTimedModeSelect.value === "yes";
-      const minutes = parseInt(document.getElementById("examDurationMinutes").value, 10) || 15;
-      const requestedCount = parseInt(document.getElementById("examQuestionsCount").value, 10) || 10;
-
-      const basePool = pendingQualificationForModal === "ALL"
-        ? allQuestions
-        : allQuestions.filter(item =>
-            (item.qualification || "").trim().toLowerCase() === pendingQualificationForModal.toLowerCase()
-          );
-
-      if (basePool.length === 0) {
-        showToast("Brak pytań w wybranej kwalifikacji.");
-        return;
-      }
-
-      const count = Math.min(Math.max(1, requestedCount), basePool.length);
-      const shuffled = [...basePool].sort(() => Math.random() - 0.5).slice(0, count);
-
-      stopExamTimer();
-      selectedQualification = pendingQualificationForModal;
-      pendingQualificationForModal = null;
-      randomSubset = shuffled;
-      examQuestionIds = shuffled.map(x => x.id);
-      activeSessionTitle = "";
-      isSessionExamMode = false;
-      isRandomMode = count < basePool.length;
-      isExamActive = timed;
-
-      answeredMap.clear();
-      wrongIds.clear();
-      scoreCorrect = 0;
-      scoreTotal = 0;
-      showOnlyWrong = false;
-      onlyWrongBtn.classList.remove("active-filter");
-      examSummaryCard.classList.remove("visible");
-
-      closeFloatingModal(examModal);
-      syncWorkspaceVisibility();
-
-      if (timed) {
-        examSecondsLeft = minutes * 60;
-        examTimerBadge.classList.add("active");
-        finishExamBtn.style.display = "inline-flex";
-        updateExamTimerUI();
-        examInterval = setInterval(() => {
-          examSecondsLeft--;
-          updateExamTimerUI();
-          if (examSecondsLeft <= 0) {
-            finishExam(true);
-          }
-        }, 1000);
-      }
-
-      resetViewBtn.style.display = isRandomMode ? "inline-flex" : "none";
-      renderQuestions();
-      showToast(timed ? `Rozpoczęto test na czas (${minutes} min, ${count} pytań).` : `Rozpoczęto test (${count} pytań).`);
-    });
-
     async function finishExam(autoByTime = false) {
-      const pool = isSessionExamMode
-        ? sessionExamQuestions
-        : (examQuestionIds.length ? getCurrentPoolForQualification().filter(qItem => examQuestionIds.includes(qItem.id)) : getCurrentPoolForQualification());
+      const wasSession = isSessionExamMode;
+      const wasTimed = isExamActive;
+      stopExamTimer();
+      isExamActive = false;
+      isSessionExamMode = false;
 
-      const totalExamQuestions = pool.length;
+      const sourcePool = examQuestionIds.length
+        ? allQuestions.filter(qItem => examQuestionIds.includes(qItem.id))
+        : (randomSubset.length ? randomSubset : visibleQuestions);
+
+      const total = sourcePool.length;
       let correctCount = 0;
-      let answeredCount = 0;
 
-      const gradedItems = pool.map(qItem => {
+      const itemsSnapshot = sourcePool.map(qItem => {
         const chosen = answeredMap.get(qItem.id) || null;
-        if (chosen) answeredCount++;
-        const isOk = Boolean(chosen && chosen === qItem.correct);
-        if (isOk) correctCount++;
+        const isCorrect = Boolean(chosen && chosen === qItem.correct);
+        if (isCorrect) correctCount++;
         return {
-          questionId: qItem.id,
+          id: qItem.id,
           text: qItem.text || "",
           options: qItem.options || {},
           correct: qItem.correct || "A",
           explanation: qItem.explanation || "",
           selectedAnswer: chosen,
-          pointsAwarded: isOk ? 1 : 0
+          pointsAwarded: isCorrect ? 1 : 0
         };
       });
 
-      const pct = totalExamQuestions > 0 ? Math.round((correctCount / totalExamQuestions) * 100) : 0;
-      const passed = totalExamQuestions > 0 && pct >= 50;
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const passPts = Math.ceil(total * 0.5);
+      const passed = total > 0 && correctCount >= passPts;
 
-      stopExamTimer();
-      isExamActive = false;
-      submitUserExamBtn.style.display = "none";
+      examSummaryDetails.textContent =
+        `${autoByTime ? "Czas minął! " : ""}Wynik: ${correctCount} / ${total} pkt (${pct}%) — ${passed ? "ZDANY (próg 50%)" : "NIEZDANY (próg 50%)"}.`;
+      examSummaryCard.classList.add("visible");
 
-      let publicLink = "";
-      if (isSessionExamMode) {
-        const activeSessObj = getAllSessions().find(s => `SESSION:${s.id}` === selectedQualification);
-        const randomDigits = generateRandomDigits(7);
-        const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
-
-        const submissionRecord = {
+      if (wasSession && loggedCandidate) {
+        const randomDigits = generateRandomDigits(6);
+        const subData = {
           kind: "session_exam",
-          sessionId: activeSessObj?.id || "",
-          candidateId: loggedCandidate?.id || "",
-          candidateName: loggedCandidate ? (loggedCandidate.name || loggedCandidate.login) : "Zdający",
-          candidateLogin: loggedCandidate?.login || "",
+          candidateId: loggedCandidate.id,
+          candidateLogin: loggedCandidate.login,
+          candidateName: loggedCandidate.name || loggedCandidate.login,
           qualificationLabel: activeSessionTitle || "Sesja egzaminacyjna",
-          items: gradedItems,
+          items: itemsSnapshot,
           totalPoints: correctCount,
-          maxPoints: totalExamQuestions,
+          maxPoints: total,
           percentScore: pct,
           passed,
           graded: false,
-          randomDigits,
-          clientNonce
+          randomDigits
         };
 
         let savedId = `sub_${Date.now()}_${randomDigits}`;
+        const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
+
         try {
-          const ref = await addDoc(submissionsCol, { ...submissionRecord, createdAt: serverTimestamp() });
+          const ref = await addDoc(submissionsCol, { ...subData, clientNonce, createdAt: serverTimestamp() });
           savedId = ref.id;
         } catch {
-          // ignore
+          localSubmissions = [{ id: savedId, ...subData, clientNonce }, ...localSubmissions];
+          saveLocalList(LOCAL_SUB_KEY, localSubmissions);
         }
-        const fullSub = { id: savedId, ...submissionRecord };
-        localSubmissions = [fullSub, ...localSubmissions];
-        saveLocalList(LOCAL_SUB_KEY, localSubmissions);
-        renderSubmissionsDropdown();
 
-        const hashStr = `#wynik-${savedId}-${randomDigits}`;
-        publicLink = `${window.location.origin}${window.location.pathname}${hashStr}`;
-        window.location.hash = hashStr;
+        renderSubmissionsDropdown();
+        window.location.hash = `#wynik-${savedId}-${randomDigits}`;
         await renderPublicResultFromHash();
-        showToast("Arkusz sesji został zapisany.");
-      } else {
-        examSummaryDetails.innerHTML = `
-          ${autoByTime ? "<strong>Czas minął!</strong> " : ""}
-          Odpowiedziano na <strong>${answeredCount} / ${totalExamQuestions}</strong> pytań.
-          Wynik: <strong>${correctCount} / ${totalExamQuestions} pkt (${pct}%)</strong> —
-          <span class="pass-pill ${passed ? "passed" : "failed"}">${passed ? "ZDANY (≥ 50%)" : "NIEZDANY (< 50%)"}</span>.
-        `;
-        examSummaryCard.classList.add("visible");
+        showToast("Arkusz sesji zapisany do oceny. Otwarto publiczny link wyniku.");
+        return;
+      }
+
+      if (wasTimed || wasSession) {
         renderQuestions();
       }
-
-      if (autoByTime) {
-        showToast("Czas egzaminu dobiegł końca.");
-      }
+      showToast(autoByTime ? "Czas egzaminu upłynął!" : "Zakończono i podliczono wynik.");
     }
 
     finishExamBtn.addEventListener("click", () => finishExam(false));
     submitUserExamBtn.addEventListener("click", () => finishExam(false));
 
     reviewWrongExamBtn.addEventListener("click", () => {
-      if (wrongIds.size === 0) {
-        showToast("Brak błędnych odpowiedzi w tym teście!");
-        return;
-      }
       showOnlyWrong = true;
       onlyWrongBtn.classList.add("active-filter");
       renderQuestions();
@@ -5981,16 +6085,23 @@
       examSummaryCard.classList.remove("visible");
     });
 
-    // ==================== DODAWANIE / EDYCJA / USUWANIE PYTAŃ ====================
+    // ==================== ZAPIS I USUWANIE PYTAŃ ====================
     addQuestionForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!canManageQuestionsAndBase()) {
-        showToast("Zaloguj się jako egzaminator, nauczyciel lub ośrodek, aby zapisywać pytania.");
+        showToast("Zaloguj się, aby dodawać lub edytować pytania.");
         return;
       }
 
-      const category = qCategorySelect.value.trim();
+      const category = qCategorySelect.value;
       const qualification = qQualificationSelect.value.trim();
+
+      if (!qualification) {
+        showToast("Wybierz kwalifikację z listy lub dodaj nową kwalifikację.");
+        qQualificationSelect.focus();
+        return;
+      }
+
       const text = document.getElementById("qText").value.trim();
       const code = document.getElementById("qCode").value.trim();
       const optA = document.getElementById("optA").value.trim();
@@ -6000,18 +6111,7 @@
       const correct = document.getElementById("qCorrect").value;
       const explanation = document.getElementById("qExplanation").value.trim();
 
-      if (!category) {
-        showToast("Wybierz kierunek kształcenia.");
-        return;
-      }
-      if (!qualification) {
-        showToast("Wybierz kwalifikację z listy.");
-        return;
-      }
-
-      await createSection(qualification, category);
-
-      const questionData = {
+      const questionPayload = {
         category,
         qualification,
         text,
@@ -6023,48 +6123,53 @@
       };
 
       saveQuestionBtn.disabled = true;
-      saveQuestionBtn.textContent = "Zapisywanie...";
-
       try {
         if (editingQuestionId) {
           const targetId = editingQuestionId;
-          localQuestions = localQuestions.map(q => q.id === targetId ? { ...q, ...questionData } : q);
-          firestoreQuestions = firestoreQuestions.map(q => q.id === targetId ? { ...q, ...questionData } : q);
+          localQuestions = localQuestions.map(item =>
+            item.id === targetId ? { ...item, ...questionPayload } : item
+          );
+          firestoreQuestions = firestoreQuestions.map(item =>
+            item.id === targetId ? { ...item, ...questionPayload } : item
+          );
           saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
           syncAllQuestions();
 
           try {
-            await updateDoc(doc(db, "egzamin_pytania", targetId), questionData);
+            await updateDoc(doc(db, "egzamin_pytania", targetId), questionPayload);
           } catch {
-            // ignore
+            // fallback to local/merged state
           }
 
-          showToast("Zaktualizowano pytanie.");
+          showToast("Zaktualizowano pytanie w bazie.");
           resetFormMode();
         } else {
           const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
-          let newId = `q_${Date.now()}_${generateRandomDigits(4)}`;
+          const newRecord = {
+            id: `q_${Date.now()}_${generateRandomDigits(4)}`,
+            ...questionPayload,
+            clientNonce
+          };
 
           try {
-            const docRef = await addDoc(questionsCol, {
-              ...questionData,
+            const ref = await addDoc(questionsCol, {
+              ...questionPayload,
               clientNonce,
               createdAt: serverTimestamp()
             });
-            newId = docRef.id;
-            firestoreQuestions = [{ id: newId, ...questionData, clientNonce }, ...firestoreQuestions];
+            newRecord.id = ref.id;
+            firestoreQuestions = [{ id: ref.id, ...questionPayload, clientNonce }, ...firestoreQuestions];
           } catch {
-            localQuestions = [{ id: newId, ...questionData, clientNonce }, ...localQuestions];
+            localQuestions = [newRecord, ...localQuestions];
             saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
           }
 
           syncAllQuestions();
           showToast("Dodano nowe pytanie do bazy.");
-          addQuestionForm.reset();
-          clearImageInput();
-          renderCategoryControls();
+          resetFormMode();
         }
 
+        renderCategoryControls();
         updateStats();
         if (!isAnyUserLoggedIn()) {
           renderQualificationsPicker();
@@ -6074,39 +6179,40 @@
         }
       } catch (err) {
         console.error(err);
-        showToast("Wystąpił błąd podczas zapisywania pytania.");
+        showToast("Błąd podczas zapisywania pytania.");
       } finally {
         saveQuestionBtn.disabled = false;
-        saveQuestionBtn.textContent = editingQuestionId ? "💾 Zapisz zmiany" : "➕ Zapisz pytanie w bazie";
       }
     });
 
     window.deleteQuestion = async (id) => {
       if (!canManageQuestionsAndBase()) {
-        showToast("Zaloguj się jako egzaminator, nauczyciel lub ośrodek, aby usuwać pytania.");
+        showToast("Zaloguj się, aby usuwać pytania z bazy.");
         return;
       }
       if (!confirm("Czy na pewno chcesz trwale usunąć to pytanie z bazy?")) return;
 
       try {
-        localQuestions = localQuestions.filter(q => q.id !== id);
-        firestoreQuestions = firestoreQuestions.filter(q => q.id !== id);
-        saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
-        syncAllQuestions();
-
-        try {
-          await deleteDoc(doc(db, "egzamin_pytania", id));
-        } catch {
-          // ignore
-        }
-
         if (editingQuestionId === id) {
           resetFormMode();
         }
         if (focusedQuestionId === id) {
           focusedQuestionId = null;
         }
-        showToast("Usunięto pytanie z bazy.");
+        localQuestions = localQuestions.filter(item => item.id !== id);
+        firestoreQuestions = firestoreQuestions.filter(item => item.id !== id);
+        saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
+        syncAllQuestions();
+
+        try {
+          await deleteDoc(doc(db, "egzamin_pytania", id));
+        } catch {
+          // ignore if local-only id
+        }
+
+        answeredMap.delete(id);
+        wrongIds.delete(id);
+        recalculateScore();
         updateStats();
         if (!isAnyUserLoggedIn()) {
           renderQualificationsPicker();
@@ -6114,198 +6220,222 @@
         if (selectedQualification) {
           renderQuestions();
         }
+        showToast("Usunięto pytanie z bazy.");
       } catch (err) {
         console.error(err);
-        showToast("Nie udało się usunąć pytania.");
+        showToast("Błąd podczas usuwania pytania.");
       }
     };
 
-    // ==================== STATYSTYKI, FILTRY I RENDEROWANIE PYTAŃ ====================
-    function updateStats() {
-      const total = allQuestions.length;
-      document.getElementById("statTotal").textContent = total;
-      wrongCountSpan.textContent = wrongIds.size;
-
-      const categories = getAllCategories();
-      dynamicCategoryStats.innerHTML = categories.map(cat => {
-        const count = allQuestions.filter(qItem => qItem.category === cat.id).length;
-        return `<span class="stat-pill">${escapeHtml(cat.label)}: <strong>${count}</strong></span>`;
-      }).join("");
-
-      document.getElementById("sessionScore").textContent = `${scoreCorrect} / ${scoreTotal}`;
-      const progressPct = visibleQuestions.length > 0
-        ? Math.min(100, Math.round((answeredMap.size / visibleQuestions.length) * 100))
-        : 0;
-      sessionProgressFill.style.width = `${progressPct}%`;
-    }
-
-    function getFilteredQuestions() {
+    // ==================== FILTRY, SESJA I RENDEROWANIE PYTAŃ ====================
+    function getScopedQuestions() {
       if (!selectedQualification) return [];
-
-      let list = getCurrentPoolForQualification();
-
-      if (showOnlyWrong) {
-        list = list.filter(qItem => wrongIds.has(qItem.id));
+      if (String(selectedQualification).startsWith("SESSION:")) {
+        return sessionExamQuestions;
       }
-
-      if (searchQuery.trim() !== "") {
-        const s = searchQuery.toLowerCase();
-        list = list.filter(qItem =>
-          (qItem.text && qItem.text.toLowerCase().includes(s)) ||
-          (qItem.qualification && qItem.qualification.toLowerCase().includes(s)) ||
-          (qItem.code && qItem.code.toLowerCase().includes(s)) ||
-          (qItem.explanation && qItem.explanation.toLowerCase().includes(s)) ||
-          (qItem.options && Object.values(qItem.options).some(v => v && v.toLowerCase().includes(s)))
-        );
+      if (String(selectedQualification).startsWith("RANDOM-SET")) {
+        return randomSubset;
       }
-
-      return list;
+      if (selectedQualification === "ALL") {
+        return allQuestions;
+      }
+      return allQuestions.filter(
+        item => (item.qualification || "").trim().toLowerCase() === selectedQualification.toLowerCase()
+      );
     }
 
     function renderQuestions() {
       if (!selectedQualification) {
         questionsContainer.innerHTML = "";
-        updateStats();
         return;
       }
 
-      visibleQuestions = getFilteredQuestions();
+      const scoped = getScopedQuestions();
+      let list = isRandomMode ? [...randomSubset] : [...scoped];
+
+      if (searchQuery.trim() !== "") {
+        const qTerm = searchQuery.trim().toLowerCase();
+        list = list.filter(item =>
+          (item.text && item.text.toLowerCase().includes(qTerm)) ||
+          (item.qualification && item.qualification.toLowerCase().includes(qTerm)) ||
+          (item.code && item.code.toLowerCase().includes(qTerm)) ||
+          Object.values(item.options || {}).some(opt => opt && opt.toLowerCase().includes(qTerm))
+        );
+      }
+
+      if (showOnlyWrong) {
+        list = list.filter(item => {
+          const chosen = answeredMap.get(item.id);
+          return (chosen && chosen !== item.correct) || wrongIds.has(item.id);
+        });
+      }
+
+      visibleQuestions = list;
       updateStats();
 
-      const canEditDeleteQuestions = canManageQuestionsAndBase();
-
-      if (visibleQuestions.length === 0) {
+      if (list.length === 0) {
         questionsContainer.innerHTML = `
           <div class="glass-card empty-state">
-            <p style="font-size:1.05rem; margin-bottom:0.5rem;">Brak pytań spełniających wybrane kryteria.</p>
-            <p style="font-size:0.88rem;">Zmień frazę wyszukiwania, wyłącz filtr błędnych lub wróć do wyboru kwalifikacji.</p>
+            <h3>Brak pytań spełniających kryteria</h3>
+            <p style="margin-top:0.4rem;">Zmień frazę wyszukiwania lub wyczyść filtr błędnych odpowiedzi.</p>
           </div>`;
         return;
       }
 
-      const totalInSet = visibleQuestions.length;
+      const letters = ["A", "B", "C", "D"];
+      const totalInSet = list.length;
 
-      questionsContainer.innerHTML = visibleQuestions.map((qItem, idx) => {
-        const prevChoice = answeredMap.get(qItem.id) || null;
-        const meta = getCategoryMeta(qItem.category);
-        const isFocused = focusedQuestionId === qItem.id;
-        const cardStateClass = prevChoice
-          ? (prevChoice === qItem.correct ? "answered-correct" : "answered-wrong")
-          : "";
+      questionsContainer.innerHTML = list.map((item, idx) => {
+        const meta = getCategoryMeta(item.category);
+        const chosenAnswer = answeredMap.get(item.id) || null;
+        const isAnswered = chosenAnswer !== null;
+        const isCorrectAnswer = isAnswered && chosenAnswer === item.correct;
+        const isFocused = focusedQuestionId === item.id;
 
-        const optionsHtml = ["A", "B", "C", "D"].map(letter => {
-          const optText = qItem.options?.[letter] || "";
+        const cardStateClass = isExamActive
+          ? (isAnswered ? "answered-correct" : "")
+          : (isAnswered ? (isCorrectAnswer ? "answered-correct" : "answered-wrong") : "");
+
+        const optionsHtml = letters.map(letter => {
+          const optText = item.options?.[letter] ?? "";
           let cls = "option-btn";
           let statusIcon = "";
 
-          if (isSessionExamMode) {
-            if (prevChoice === letter) {
+          if (isExamActive) {
+            if (chosenAnswer === letter) {
               cls += " selected-exam";
               statusIcon = "●";
             }
-          } else if (prevChoice) {
-            if (letter === qItem.correct) {
+          } else if (isAnswered) {
+            if (letter === item.correct) {
               cls += " correct";
               statusIcon = "✓";
-            } else if (letter === prevChoice && prevChoice !== qItem.correct) {
+            } else if (letter === chosenAnswer && chosenAnswer !== item.correct) {
               cls += " wrong";
               statusIcon = "✕";
             }
           }
 
+          const disabledAttr = (!isExamActive && isAnswered) ? "disabled" : "";
           return `
-            <button type="button" class="${cls}"
-              onclick="selectAnswer('${escapeHtml(qItem.id)}', '${letter}')">
+            <button type="button" class="${cls}" ${disabledAttr}
+              onclick="handleAnswer('${escapeHtml(item.id)}', '${letter}')">
               <span class="option-main">
                 <span class="option-letter">${letter}</span>
                 <span class="option-text">${escapeHtml(optText)}</span>
               </span>
-              <span class="option-status-icon">${statusIcon}</span>
-            </button>`;
+              ${statusIcon ? `<span class="option-status-icon">${statusIcon}</span>` : ""}
+            </button>
+          `;
         }).join("");
 
-        const showExplanationNow = !isSessionExamMode && Boolean(prevChoice);
-
-        const adminButtons = canEditDeleteQuestions ? `
-          <button type="button" class="btn-glass" style="padding:0.34rem 0.72rem; font-size:0.8rem;"
-            onclick="startEditQuestion('${escapeHtml(qItem.id)}')">✏️ Edytuj</button>
-          <button type="button" class="btn-danger" style="padding:0.34rem 0.72rem; font-size:0.8rem;"
-            onclick="deleteQuestion('${escapeHtml(qItem.id)}')">🗑️ Usuń</button>
-        ` : "";
+        const showExplanation = !isExamActive && isAnswered && item.explanation;
+        const canEditOrDelete = canManageQuestionsAndBase() && !String(selectedQualification).startsWith("SESSION:");
 
         return `
-          <article class="glass-card question-card ${cardStateClass} ${isFocused ? "focused-question" : ""}" id="q-card-${escapeHtml(qItem.id)}">
+          <article class="glass-card question-card ${cardStateClass} ${isFocused ? "focused-question" : ""}" id="q-card-${escapeHtml(item.id)}">
             <div class="question-header">
               <div class="question-meta-left">
                 <span class="question-index-pill">Pytanie ${idx + 1} / ${totalInSet}</span>
                 <div class="badges">
                   <span class="badge ${meta.badgeClass}">${escapeHtml(meta.label)}</span>
-                  ${qItem.qualification ? `<span class="badge badge-qual">${escapeHtml(qItem.qualification)}</span>` : ""}
+                  ${item.qualification ? `<span class="badge badge-qual">${escapeHtml(item.qualification)}</span>` : ""}
                 </div>
               </div>
               <div class="question-actions">
-                ${adminButtons}
+                ${canEditOrDelete ? `
+                  <button type="button" class="btn-glass" style="padding:0.32rem 0.68rem; font-size:0.78rem;"
+                    onclick="startEditQuestion('${escapeHtml(item.id)}')">✏️ Edytuj</button>
+                  <button type="button" class="btn-danger" style="padding:0.32rem 0.68rem; font-size:0.78rem;"
+                    onclick="deleteQuestion('${escapeHtml(item.id)}')">🗑️ Usuń</button>
+                ` : ""}
               </div>
             </div>
 
             <div class="question-body">
-              <div class="question-text">${escapeHtml(qItem.text)}</div>
-
-              ${qItem.code ? `<pre class="code-snippet"><code>${escapeHtml(qItem.code)}</code></pre>` : ""}
-
-              ${qItem.imageData ? `
+              <div class="question-text">${escapeHtml(item.text)}</div>
+              ${item.code ? `<pre class="code-snippet">${escapeHtml(item.code)}</pre>` : ""}
+              ${item.imageData ? `
                 <div class="question-image">
-                  <img src="${qItem.imageData}" alt="Ilustracja do pytania" loading="lazy" />
+                  <img src="${item.imageData}" alt="Grafika do pytania" loading="lazy" />
                 </div>` : ""}
 
               <div class="options-grid">
                 ${optionsHtml}
               </div>
 
-              <div class="explanation-box ${showExplanationNow ? "visible" : ""}" id="exp-${escapeHtml(qItem.id)}">
-                <strong>Wyjaśnienie:</strong> ${escapeHtml(qItem.explanation || "Brak dodatkowego wyjaśnienia do tego pytania.")}
+              <div class="explanation-box ${showExplanation ? "visible" : ""}">
+                <strong>Wyjaśnienie:</strong> ${escapeHtml(item.explanation || "")}
               </div>
             </div>
-          </article>`;
+          </article>
+        `;
       }).join("");
     }
 
-    window.selectAnswer = (questionId, chosenLetter) => {
-      const qItem = allQuestions.find(item => item.id === questionId)
-        || sessionExamQuestions.find(item => item.id === questionId)
-        || randomSubset.find(item => item.id === questionId);
-      if (!qItem) return;
+    window.handleAnswer = (questionId, chosenLetter) => {
+      const item = allQuestions.find(qItem => qItem.id === questionId)
+        || sessionExamQuestions.find(qItem => qItem.id === questionId)
+        || randomSubset.find(qItem => qItem.id === questionId);
+      if (!item) return;
 
       focusedQuestionId = questionId;
 
-      if (isSessionExamMode) {
+      if (isExamActive) {
         answeredMap.set(questionId, chosenLetter);
         renderQuestions();
         return;
       }
 
-      const previousChoice = answeredMap.get(questionId);
-
-      if (!previousChoice) {
-        scoreTotal++;
-        if (chosenLetter === qItem.correct) {
-          scoreCorrect++;
-          wrongIds.delete(questionId);
-        } else {
-          wrongIds.add(questionId);
-        }
-      } else if (previousChoice !== chosenLetter) {
-        const wasCorrect = previousChoice === qItem.correct;
-        const nowCorrect = chosenLetter === qItem.correct;
-        if (wasCorrect && !nowCorrect) scoreCorrect = Math.max(0, scoreCorrect - 1);
-        if (!wasCorrect && nowCorrect) scoreCorrect++;
-        if (nowCorrect) wrongIds.delete(questionId);
-        else wrongIds.add(questionId);
-      }
+      if (answeredMap.has(questionId)) return;
 
       answeredMap.set(questionId, chosenLetter);
+      scoreTotal++;
+
+      if (chosenLetter === item.correct) {
+        scoreCorrect++;
+        wrongIds.delete(questionId);
+      } else {
+        wrongIds.add(questionId);
+      }
+
+      updateStats();
       renderQuestions();
     };
+
+    function recalculateScore() {
+      let correct = 0;
+      let total = 0;
+      for (const [qId, chosen] of answeredMap.entries()) {
+        const found = allQuestions.find(item => item.id === qId);
+        if (!found) continue;
+        total++;
+        if (chosen === found.correct) correct++;
+      }
+      scoreCorrect = correct;
+      scoreTotal = total;
+    }
+
+    function updateStats() {
+      const totalDb = allQuestions.length;
+      document.getElementById("statTotal").textContent = totalDb;
+
+      const categories = getAllCategories();
+      dynamicCategoryStats.innerHTML = categories.map(cat => {
+        const count = allQuestions.filter(item => item.category === cat.id).length;
+        return `<span class="stat-pill">${escapeHtml(cat.label)}: <strong>${count}</strong></span>`;
+      }).join("");
+
+      const scopedCount = getScopedQuestions().length;
+      const answeredInSet = Array.from(answeredMap.keys()).filter(id =>
+        visibleQuestions.some(v => v.id === id)
+      ).length;
+      const pct = scopedCount > 0 ? Math.min(100, Math.round((answeredInSet / scopedCount) * 100)) : 0;
+      sessionProgressFill.style.width = `${pct}%`;
+
+      document.getElementById("sessionScore").textContent = `${scoreCorrect} / ${scoreTotal}`;
+      wrongCountSpan.textContent = wrongIds.size;
+    }
 
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value;
@@ -6319,170 +6449,179 @@
     });
 
     randomTestBtn.addEventListener("click", () => {
-      const pool = getCurrentPoolForQualification();
+      const pool = getScopedQuestions();
       if (pool.length === 0) {
         showToast("Brak pytań do wylosowania.");
         return;
       }
       const requested = parseInt(randomCountInput.value, 10) || 10;
       const count = Math.min(Math.max(1, requested), pool.length);
-      randomSubset = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      randomSubset = shuffled.slice(0, count);
       examQuestionIds = randomSubset.map(x => x.id);
       isRandomMode = true;
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
       resetViewBtn.style.display = "inline-flex";
+      syncWorkspaceVisibility();
       renderQuestions();
-      showToast(`Wylosowano zestaw ${count} pytań.`);
+      showToast(`Wylosowano ${count} pytań.`);
     });
 
     resetViewBtn.addEventListener("click", () => {
+      stopExamTimer();
+      isExamActive = false;
+      isSessionExamMode = false;
       isRandomMode = false;
       randomSubset = [];
       examQuestionIds = [];
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
+      searchQuery = "";
+      searchInput.value = "";
       resetViewBtn.style.display = "none";
+      examSummaryCard.classList.remove("visible");
+      syncWorkspaceVisibility();
       renderQuestions();
     });
 
     resetSessionBtn.addEventListener("click", () => {
-      scoreCorrect = 0;
-      scoreTotal = 0;
+      stopExamTimer();
+      isExamActive = false;
+      isSessionExamMode = false;
       answeredMap.clear();
       wrongIds.clear();
       focusedQuestionId = null;
+      scoreCorrect = 0;
+      scoreTotal = 0;
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
       examSummaryCard.classList.remove("visible");
+      syncWorkspaceVisibility();
+      updateStats();
       renderQuestions();
-      showToast("Wyzerowano wynik bieżącej sesji.");
+      showToast("Wyzerowano wyniki bieżącej sesji.");
     });
 
-    // ==================== SYNCHRONIZACJA FIRESTORE ====================
-    function attachRealtimeListeners() {
-      try {
-        onSnapshot(query(questionsCol, orderBy("createdAt", "desc")), (snapshot) => {
-          firestoreQuestions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          syncAllQuestions();
-          renderCategoryControls();
-          updateStats();
-          if (!isAnyUserLoggedIn()) {
-            renderQualificationsPicker();
-          }
-          if (selectedQualification) {
-            renderQuestions();
-          }
-        });
-      } catch (err) {
-        console.warn("Nasłuch pytań Firestore niedostępny:", err);
-      }
+    // ==================== SYNCHRONIZACJA Z FIRESTORE ====================
+    function startRealtimeListeners() {
+      onSnapshot(query(questionsCol, orderBy("createdAt", "desc")), (snapshot) => {
+        firestoreQuestions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        syncAllQuestions();
+        renderCategoryControls();
+        updateStats();
+        if (!isAnyUserLoggedIn() && !publicResultView.classList.contains("active")) {
+          renderQualificationsPicker();
+        }
+        if (selectedQualification) {
+          renderQuestions();
+        }
+      }, () => {
+        syncAllQuestions();
+        renderCategoryControls();
+        updateStats();
+        if (!isAnyUserLoggedIn() && !publicResultView.classList.contains("active")) {
+          renderQualificationsPicker();
+        }
+        if (selectedQualification) {
+          renderQuestions();
+        }
+      });
 
-      try {
-        onSnapshot(categoriesCol, (snapshot) => {
-          firestoreCategories = snapshot.docs.map(d => {
-            const data = d.data();
-            const id = data.slug || data.id || d.id;
-            return { id, label: data.label || id, docId: d.id, clientNonce: data.clientNonce || "" };
-          });
-          renderCategoryControls();
-          if (!isAnyUserLoggedIn()) {
-            renderQualificationsPicker();
-          }
-          updateStats();
+      onSnapshot(categoriesCol, (snapshot) => {
+        firestoreCategories = snapshot.docs.map(d => {
+          const data = d.data();
+          const id = data.slug || d.id;
+          return { id, docId: d.id, label: data.label || id, clientNonce: data.clientNonce || "" };
         });
-      } catch {
-        // ignore
-      }
+        renderCategoryControls();
+        if (!isAnyUserLoggedIn() && !publicResultView.classList.contains("active")) {
+          renderQualificationsPicker();
+        }
+        updateStats();
+      }, () => {
+        renderCategoryControls();
+        if (!isAnyUserLoggedIn() && !publicResultView.classList.contains("active")) {
+          renderQualificationsPicker();
+        }
+        updateStats();
+      });
 
-      try {
-        onSnapshot(sectionsCol, (snapshot) => {
-          firestoreSections = snapshot.docs.map(d => {
-            const data = d.data();
-            return { id: d.id, docId: d.id, name: data.name || "", category: data.category || "", clientNonce: data.clientNonce || "" };
-          });
-          renderCategoryControls();
-          if (!isAnyUserLoggedIn()) {
-            renderQualificationsPicker();
-          }
-        });
-      } catch {
-        // ignore
-      }
+      onSnapshot(sectionsCol, (snapshot) => {
+        firestoreSections = snapshot.docs.map(d => {
+          const data = d.data();
+          return {
+            id: d.id,
+            docId: d.id,
+            name: data.name || "",
+            category: data.category || "",
+            clientNonce: data.clientNonce || ""
+          };
+        }).filter(s => s.name);
+        renderCategoryControls();
+        if (!isAnyUserLoggedIn() && !publicResultView.classList.contains("active")) {
+          renderQualificationsPicker();
+        }
+      }, () => {
+        renderCategoryControls();
+        if (!isAnyUserLoggedIn() && !publicResultView.classList.contains("active")) {
+          renderQualificationsPicker();
+        }
+      });
 
-      try {
-        onSnapshot(candidatesCol, (snapshot) => {
-          firestoreCandidates = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (loggedCandidate) {
-            const fresh = getAllCandidates().find(c => c.id === loggedCandidate.id || c.login === loggedCandidate.login);
-            if (fresh) loggedCandidate = fresh;
-          }
-          refreshAuthHeaderUI();
-          renderCkeSelectsAndLists();
-        });
-      } catch {
-        // ignore
-      }
+      onSnapshot(candidatesCol, (snapshot) => {
+        firestoreCandidates = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderCkeSelectsAndLists();
+        updateCandidateBanner();
+      }, () => {
+        renderCkeSelectsAndLists();
+        updateCandidateBanner();
+      });
 
-      try {
-        onSnapshot(centersCol, (snapshot) => {
-          firestoreCenters = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (loggedCenter) {
-            const fresh = getAllCenters().find(c => c.id === loggedCenter.id || c.login === loggedCenter.login);
-            if (fresh) loggedCenter = fresh;
-          }
-          refreshAuthHeaderUI();
-          renderCkeSelectsAndLists();
-          updateCandidateBanner();
-        });
-      } catch {
-        // ignore
-      }
+      onSnapshot(centersCol, (snapshot) => {
+        firestoreCenters = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderCkeSelectsAndLists();
+        updateCandidateBanner();
+      }, () => {
+        renderCkeSelectsAndLists();
+        updateCandidateBanner();
+      });
 
-      try {
-        onSnapshot(staffCol, (snapshot) => {
-          firestoreStaff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (loggedStaff) {
-            const fresh = getAllStaff().find(s => s.id === loggedStaff.id || s.login === loggedStaff.login);
-            if (fresh) loggedStaff = fresh;
-          }
-          refreshAuthHeaderUI();
-          renderCkeSelectsAndLists();
-          updateCandidateBanner();
-        });
-      } catch {
-        // ignore
-      }
+      onSnapshot(staffCol, (snapshot) => {
+        firestoreStaff = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderCkeSelectsAndLists();
+        updateCandidateBanner();
+      }, () => {
+        renderCkeSelectsAndLists();
+        updateCandidateBanner();
+      });
 
-      try {
-        onSnapshot(sessionsCol, (snapshot) => {
-          firestoreSessions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderCkeSelectsAndLists();
-          updateCandidateBanner();
-        });
-      } catch {
-        // ignore
-      }
+      onSnapshot(sessionsCol, (snapshot) => {
+        firestoreSessions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderCkeSelectsAndLists();
+        updateCandidateBanner();
+      }, () => {
+        renderCkeSelectsAndLists();
+        updateCandidateBanner();
+      });
 
-      try {
-        onSnapshot(submissionsCol, (snapshot) => {
-          firestoreSubmissions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderSubmissionsDropdown();
-          if (window.location.hash.startsWith("#wynik-")) {
-            renderPublicResultFromHash();
-          }
-        });
-      } catch {
-        // ignore
-      }
+      onSnapshot(submissionsCol, (snapshot) => {
+        firestoreSubmissions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderSubmissionsDropdown();
+        if (window.location.hash.startsWith("#wynik-")) {
+          renderPublicResultFromHash();
+        }
+      }, () => {
+        renderSubmissionsDropdown();
+      });
     }
 
-    // Start
-    syncAllQuestions();
     renderCategoryControls();
     updateStats();
-    refreshAuthHeaderUI();
-    attachRealtimeListeners();
+    syncWorkspaceVisibility();
+    updateCandidateBanner();
+    renderPanelQuestionsManager();
+    startRealtimeListeners();
     renderPublicResultFromHash();
   </script>
 </body>
