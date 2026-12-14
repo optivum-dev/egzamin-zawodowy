@@ -2361,6 +2361,7 @@
     const sessionsCol = collection(db, "egzamin_sesje");
     const submissionsCol = collection(db, "egzamin_cke_arkusze");
 
+    const LOCAL_QUESTIONS_KEY = "egzamin_it_questions_v4";
     const LOCAL_CAT_KEY = "egzamin_it_custom_categories_v4";
     const LOCAL_SEC_KEY = "egzamin_it_custom_sections_v4";
     const LOCAL_CAND_KEY = "egzamin_it_candidates_v4";
@@ -2369,7 +2370,9 @@
     const LOCAL_SESSION_KEY = "egzamin_it_sessions_v4";
     const LOCAL_SUB_KEY = "egzamin_it_cke_submissions_v4";
 
-    let allQuestions = [];
+    let firestoreQuestions = [];
+    let localQuestions = loadLocalList(LOCAL_QUESTIONS_KEY);
+    let allQuestions = mergeUniqueById(firestoreQuestions, localQuestions);
     let visibleQuestions = [];
     let firestoreCategories = [];
     let firestoreSections = [];
@@ -2673,6 +2676,10 @@
         }
       }
       return Array.from(resultMap.values());
+    }
+
+    function syncAllQuestions() {
+      allQuestions = mergeUniqueById(firestoreQuestions, localQuestions);
     }
 
     function generateRandomDigits(len = 6) {
@@ -5057,7 +5064,7 @@
         let importedCount = 0;
         for (const item of parsed) {
           if (!item?.text || !item?.options) continue;
-          await addDoc(questionsCol, {
+          const qData = {
             category: String(item.category || ""),
             qualification: String(item.qualification || ""),
             text: String(item.text),
@@ -5070,11 +5077,23 @@
               D: String(item.options.D || "")
             },
             correct: ["A", "B", "C", "D"].includes(item.correct) ? item.correct : "A",
-            explanation: String(item.explanation || ""),
-            createdAt: serverTimestamp()
-          });
+            explanation: String(item.explanation || "")
+          };
+          const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
+          try {
+            const ref = await addDoc(questionsCol, { ...qData, clientNonce, createdAt: serverTimestamp() });
+            firestoreQuestions = [{ id: ref.id, ...qData, clientNonce }, ...firestoreQuestions];
+          } catch {
+            localQuestions = [{ id: `q_${Date.now()}_${generateRandomDigits(4)}`, ...qData, clientNonce }, ...localQuestions];
+            saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
+          }
           importedCount++;
         }
+        syncAllQuestions();
+        renderCategoryControls();
+        updateStats();
+        if (!isAnyUserLoggedIn()) renderQualificationsPicker();
+        if (selectedQualification) renderQuestions();
         showToast(`Zaimportowano ${importedCount} pytań.`);
       } catch (err) {
         console.error(err);
@@ -5402,7 +5421,10 @@
 
     addQuestionForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isLoggedIn) return;
+      if (!isLoggedIn) {
+        showToast("Zaloguj się jako egzaminator, aby zapisywać pytania.");
+        return;
+      }
 
       const chosenCat = qCategorySelect.value;
       const chosenQual = qQualificationSelect.value.trim();
@@ -5433,16 +5455,37 @@
 
       try {
         if (editingQuestionId) {
-          await updateDoc(doc(db, "egzamin_pytania", editingQuestionId), payload);
-          allQuestions = allQuestions.map(item => item.id === editingQuestionId ? { ...item, ...payload } : item);
+          localQuestions = localQuestions.map(item => item.id === editingQuestionId ? { ...item, ...payload } : item);
+          firestoreQuestions = firestoreQuestions.map(item => item.id === editingQuestionId ? { ...item, ...payload } : item);
+          saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
+
+          try {
+            await updateDoc(doc(db, "egzamin_pytania", editingQuestionId), {
+              ...payload,
+              updatedAt: serverTimestamp()
+            });
+          } catch {
+            // zachowaj lokalnie w trybie offline/ograniczonych uprawnień
+          }
+          syncAllQuestions();
           showToast("Zaktualizowano pytanie.");
         } else {
-          const ref = await addDoc(questionsCol, { ...payload, createdAt: serverTimestamp() });
-          allQuestions = [{ id: ref.id, ...payload }, ...allQuestions];
+          const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
+          let savedId = `q_${Date.now()}_${generateRandomDigits(4)}`;
+          try {
+            const ref = await addDoc(questionsCol, { ...payload, clientNonce, createdAt: serverTimestamp() });
+            savedId = ref.id;
+            firestoreQuestions = [{ id: savedId, ...payload, clientNonce }, ...firestoreQuestions];
+          } catch {
+            localQuestions = [{ id: savedId, ...payload, clientNonce }, ...localQuestions];
+            saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
+          }
+          syncAllQuestions();
           showToast("Pytanie dodane do bazy.");
         }
         resetFormMode();
         updateStats();
+        renderQualificationsPicker();
         if (selectedQualification) renderQuestions();
       } catch (err) {
         console.error(err);
@@ -5454,16 +5497,31 @@
     });
 
     window.deleteQuestion = async (id) => {
-      if (!isLoggedIn) return;
+      if (!isLoggedIn) {
+        showToast("Zaloguj się jako egzaminator, aby usuwać pytania.");
+        return;
+      }
       if (!confirm("Usunąć to pytanie?")) return;
       try {
-        await deleteDoc(doc(db, "egzamin_pytania", id));
-        allQuestions = allQuestions.filter(item => item.id !== id);
+        localQuestions = localQuestions.filter(item => item.id !== id);
+        firestoreQuestions = firestoreQuestions.filter(item => item.id !== id);
+        saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
+
+        try {
+          await deleteDoc(doc(db, "egzamin_pytania", id));
+        } catch {
+          // zachowaj usunięcie lokalnie jeśli Firestore zwróci błąd
+        }
+
+        syncAllQuestions();
         answeredMap.delete(id);
         wrongIds.delete(id);
+        randomSubset = randomSubset.filter(item => item.id !== id);
+        sessionExamQuestions = sessionExamQuestions.filter(item => item.id !== id);
         if (focusedQuestionId === id) focusedQuestionId = null;
         if (editingQuestionId === id) resetFormMode();
         updateStats();
+        renderQualificationsPicker();
         if (selectedQualification) renderQuestions();
         showToast("Pytanie usunięte.");
       } catch {
@@ -5473,14 +5531,17 @@
 
     const q = query(questionsCol, orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
-      allQuestions = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+      firestoreQuestions = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+      syncAllQuestions();
       renderCategoryControls();
       updateStats();
       renderQualificationsPicker();
       if (selectedQualification) renderQuestions();
       renderPublicResultFromHash();
     }, () => {
+      syncAllQuestions();
       renderCategoryControls();
+      updateStats();
       renderQualificationsPicker();
     });
 
@@ -5683,8 +5744,7 @@
                 ${optionsHtml}
               </div>
               <div class="explanation-box ${expVisibleClass}" id="exp-${item.id}">
-                <strong>Poprawna odpowiedź: ${item.correct}.</strong>
-                ${item.explanation ? `<br/>${escapeHtml(item.explanation)}` : ""}
+                <strong>Poprawna odpowiedź: ${item.correct}</strong>${item.explanation ? ` — ${escapeHtml(item.explanation)}` : ""}
               </div>
             </div>
           </article>
@@ -5692,23 +5752,23 @@
       }).join("");
     }
 
-    window.focusQuestion = (id) => {
-      if (focusedQuestionId === id) return;
-      focusedQuestionId = id;
-      document.querySelectorAll(".question-card.focused-question").forEach(el => el.classList.remove("focused-question"));
-      const target = document.getElementById(`card-${id}`);
-      if (target) target.classList.add("focused-question");
+    window.focusQuestion = (qid) => {
+      focusedQuestionId = qid;
+      document.querySelectorAll(".question-card").forEach(c => c.classList.remove("focused-question"));
+      const el = document.getElementById(`card-${qid}`);
+      if (el) el.classList.add("focused-question");
     };
 
-    window.checkAnswer = (questionId, chosenLetter, correctLetter) => {
-      focusQuestion(questionId);
+    window.checkAnswer = (qid, chosen, correct) => {
+      focusedQuestionId = qid;
+      const deferredMode = isExamActive || isSessionExamMode || isRandomMode;
+      const cardEl = document.getElementById(`card-${qid}`);
 
-      if (isExamActive || isSessionExamMode || isRandomMode) {
-        answeredMap.set(questionId, chosenLetter);
-        const card = document.getElementById(`card-${questionId}`);
-        if (card) {
-          card.querySelectorAll(".option-btn").forEach(btn => {
-            const isSelected = btn.getAttribute("data-letter") === chosenLetter;
+      if (deferredMode) {
+        answeredMap.set(qid, chosen);
+        if (cardEl) {
+          cardEl.querySelectorAll(".option-btn").forEach(btn => {
+            const isSelected = btn.getAttribute("data-letter") === chosen;
             btn.classList.toggle("selected-exam", isSelected);
             const icon = btn.querySelector(".option-status-icon");
             if (icon) icon.textContent = isSelected ? "●" : "";
@@ -5718,41 +5778,82 @@
         return;
       }
 
-      if (answeredMap.has(questionId)) return;
-
-      answeredMap.set(questionId, chosenLetter);
+      if (answeredMap.has(qid)) return;
+      answeredMap.set(qid, chosen);
       scoreTotal++;
 
-      const card = document.getElementById(`card-${questionId}`);
-      if (card) {
-        card.classList.add(chosenLetter === correctLetter ? "answered-correct" : "answered-wrong");
-        const buttons = card.querySelectorAll(".option-btn");
-        buttons.forEach(btn => {
+      if (chosen === correct) {
+        scoreCorrect++;
+        wrongIds.delete(qid);
+        if (cardEl) {
+          cardEl.classList.remove("answered-wrong");
+          cardEl.classList.add("answered-correct");
+        }
+      } else {
+        wrongIds.add(qid);
+        if (cardEl) {
+          cardEl.classList.remove("answered-correct");
+          cardEl.classList.add("answered-wrong");
+        }
+      }
+
+      if (cardEl) {
+        cardEl.querySelectorAll(".option-btn").forEach(btn => {
           btn.disabled = true;
           const letter = btn.getAttribute("data-letter");
           const icon = btn.querySelector(".option-status-icon");
-          if (letter === correctLetter) {
+          if (letter === correct) {
             btn.classList.add("correct");
             if (icon) icon.textContent = "✓";
-          } else if (letter === chosenLetter && chosenLetter !== correctLetter) {
+          } else if (letter === chosen && chosen !== correct) {
             btn.classList.add("wrong");
             if (icon) icon.textContent = "✕";
           }
         });
       }
 
-      if (chosenLetter === correctLetter) {
-        scoreCorrect++;
-        wrongIds.delete(questionId);
-      } else {
-        wrongIds.add(questionId);
-      }
-
-      const expBox = document.getElementById(`exp-${questionId}`);
+      const expBox = document.getElementById(`exp-${qid}`);
       if (expBox) expBox.classList.add("visible");
 
       updateStats();
     };
+
+    document.addEventListener("keydown", (e) => {
+      if (!selectedQualification || !visibleQuestions.length) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (authModal.classList.contains("open") || examModal.classList.contains("open") || randomSetModal.classList.contains("open") || floatingNoticeBackdrop.classList.contains("open")) return;
+
+      const currentIdx = Math.max(0, visibleQuestions.findIndex(x => x.id === focusedQuestionId));
+      const currentItem = visibleQuestions[currentIdx];
+
+      const keyUpper = e.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(keyUpper) && currentItem) {
+        e.preventDefault();
+        window.checkAnswer(currentItem.id, keyUpper, currentItem.correct);
+        return;
+      }
+
+      if (e.key === "ArrowDown" || e.key === "j") {
+        e.preventDefault();
+        const nextIdx = Math.min(visibleQuestions.length - 1, currentIdx + 1);
+        const nextItem = visibleQuestions[nextIdx];
+        if (nextItem) {
+          window.focusQuestion(nextItem.id);
+          document.getElementById(`card-${nextItem.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      } else if (e.key === "ArrowUp" || e.key === "k") {
+        e.preventDefault();
+        const prevIdx = Math.max(0, currentIdx - 1);
+        const prevItem = visibleQuestions[prevIdx];
+        if (prevItem) {
+          window.focusQuestion(prevItem.id);
+          document.getElementById(`card-${prevItem.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    });
+
+    closeExamModal.addEventListener("click", () => closeFloatingModal(examModal));
 
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
@@ -5769,134 +5870,31 @@
       finishExamBtn.style.display = "none";
     }
 
-    async function finishExam(autoFinished = false) {
-      const wasSession = isSessionExamMode;
-      const wasRandom = isRandomMode;
-
-      if (!isExamActive && !wasSession && !wasRandom) return;
-
-      isExamActive = false;
-      isSessionExamMode = false;
-      isRandomMode = false;
-      stopExamTimer();
-      syncWorkspaceVisibility();
-
-      const activePool = wasSession ? sessionExamQuestions : randomSubset;
-      const totalExamQ = activePool.length;
-      let correctCount = 0;
-      let answeredCount = 0;
-
-      const gradedItems = activePool.map(qItem => {
-        const chosen = answeredMap.get(qItem.id) || null;
-        if (chosen) answeredCount++;
-        const isOk = chosen === qItem.correct;
-        if (isOk) {
-          correctCount++;
-          wrongIds.delete(qItem.id);
-        } else if (chosen) {
-          wrongIds.add(qItem.id);
-        }
-        return {
-          questionId: qItem.id,
-          text: qItem.text,
-          options: qItem.options || {},
-          correct: qItem.correct,
-          explanation: qItem.explanation || "",
-          selectedAnswer: chosen,
-          pointsAwarded: isOk ? 1 : 0
-        };
-      });
-
-      scoreCorrect = correctCount;
-      scoreTotal = totalExamQ;
-      const pct = totalExamQ > 0 ? Math.round((correctCount / totalExamQ) * 100) : 0;
-      const passed = totalExamQ > 0 && correctCount >= Math.ceil(totalExamQ * 0.5);
-
-      examSummaryDetails.textContent =
-        `${autoFinished ? "Czas minął! " : ""}Odpowiedziano na ${answeredCount} z ${totalExamQ} pytań. ` +
-        `Wynik: ${correctCount} / ${totalExamQ} pkt (${pct}%) — ${passed ? "ZDANY (próg 50%)" : "NIEZDANY (poniżej 50%)"}.`;
-      examSummaryCard.classList.add("visible");
-      renderQuestions();
-
-      const randomDigits = generateRandomDigits(7);
-      const qualLabel = wasSession
-        ? `Sesja: ${activeSessionTitle || "Egzamin"}`
-        : (activeSessionTitle || (selectedQualification && selectedQualification !== "ALL" ? selectedQualification : "Zestaw testowy"));
-
-      const submissionPayload = {
-        kind: wasSession ? "session_exam" : "practice_exam",
-        qualification: selectedQualification || "ALL",
-        qualificationLabel: qualLabel,
-        candidateId: loggedCandidate?.id || "",
-        candidateLogin: loggedCandidate?.login || "",
-        candidateName: loggedCandidate?.name || loggedCandidate?.login || "Zdający (tryb otwarty)",
-        candidateClass: loggedCandidate?.className || "",
-        centerId: loggedCandidate?.centerId || "",
-        centerName: loggedCandidate?.centerName || "",
-        items: gradedItems,
-        totalPoints: correctCount,
-        maxPoints: totalExamQ,
-        percentScore: pct,
-        passed,
-        graded: true,
-        resultHashSuffix: randomDigits
-      };
-
-      let savedId = `sub_${Date.now()}_${generateRandomDigits(4)}`;
-      try {
-        const ref = await addDoc(submissionsCol, { ...submissionPayload, createdAt: serverTimestamp() });
-        savedId = ref.id;
-      } catch {
-        localSubmissions = [{ id: savedId, ...submissionPayload }, ...localSubmissions];
-        saveLocalList(LOCAL_SUB_KEY, localSubmissions);
-      }
-
-      renderSubmissionsDropdown();
-      const targetHash = `#wynik-${savedId}-${randomDigits}`;
-      window.location.hash = targetHash;
-      await renderPublicResultFromHash();
-      showToast(`Zapisano wynik. Link publiczny: ${targetHash}`);
-    }
-
-    closeExamModal.addEventListener("click", () => {
-      pendingQualificationForModal = null;
-      closeFloatingModal(examModal);
-    });
-
     startExamForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!pendingQualificationForModal) return;
-
-      if (window.location.hash) {
-        window.location.hash = "";
-        publicResultView.classList.remove("active");
-      }
-
-      const targetQual = pendingQualificationForModal;
-      const useTimer = examTimedModeSelect.value === "yes";
-      const minutes = parseInt(document.getElementById("examDurationMinutes").value, 10) || 15;
-      const requestedCount = parseInt(document.getElementById("examQuestionsCount").value, 10) || 10;
-
+      const targetQual = pendingQualificationForModal || selectedQualification || "ALL";
       const pool = targetQual === "ALL"
         ? allQuestions
         : allQuestions.filter(item => (item.qualification || "").trim().toLowerCase() === targetQual.toLowerCase());
 
-      if (pool.length === 0) return;
+      if (pool.length === 0) {
+        showToast("Brak pytań w wybranej kwalifikacji.");
+        return;
+      }
+
+      const useTimer = examTimedModeSelect.value === "yes";
+      const durationMinutes = parseInt(examDurationMinutes.value, 10) || 15;
+      const requestedCount = parseInt(document.getElementById("examQuestionsCount").value, 10) || pool.length;
+      const count = Math.min(Math.max(1, requestedCount), pool.length);
 
       closeFloatingModal(examModal);
-      pendingQualificationForModal = null;
       stopExamTimer();
 
-      const count = Math.min(Math.max(1, requestedCount), pool.length);
       const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
-
-      selectedQualification = targetQual;
       randomSubset = shuffled;
       examQuestionIds = shuffled.map(x => x.id);
-      activeSessionTitle = targetQual === "ALL" ? `Test (${count} pytań)` : `${targetQual} (${count} pytań)`;
-      isRandomMode = true;
-      isSessionExamMode = false;
-      isExamActive = useTimer;
+      selectedQualification = targetQual;
+      pendingQualificationForModal = null;
 
       answeredMap.clear();
       wrongIds.clear();
@@ -5904,28 +5902,134 @@
       scoreTotal = 0;
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
-      examSummaryCard.classList.remove("visible");
-      resetViewBtn.style.display = "none";
+      isSessionExamMode = false;
 
       if (useTimer) {
-        examSecondsLeft = minutes * 60;
+        isExamActive = true;
+        isRandomMode = false;
+        examSecondsLeft = durationMinutes * 60;
         examTimerText.textContent = formatTime(examSecondsLeft);
         examTimerBadge.classList.add("active");
         examTimerBadge.classList.remove("danger");
         finishExamBtn.style.display = "inline-flex";
+        examSummaryCard.classList.remove("visible");
 
         examInterval = setInterval(() => {
           examSecondsLeft--;
           examTimerText.textContent = formatTime(Math.max(0, examSecondsLeft));
-          if (examSecondsLeft <= 60) examTimerBadge.classList.add("danger");
-          if (examSecondsLeft <= 0) finishExam(true);
+          if (examSecondsLeft <= 120) {
+            examTimerBadge.classList.add("danger");
+          }
+          if (examSecondsLeft <= 0) {
+            finishExam(true);
+          }
         }, 1000);
+      } else {
+        isExamActive = false;
+        isRandomMode = true;
+        examSummaryCard.classList.remove("visible");
       }
 
+      resetViewBtn.style.display = "none";
       syncWorkspaceVisibility();
       renderQuestions();
-      showToast(useTimer ? `Rozpoczęto test na czas (${minutes} min, ${count} pytań).` : `Rozpoczęto test bez limitu czasu (${count} pytań).`);
+      showToast(useTimer ? `Rozpoczęto test na czas (${durationMinutes} min).` : `Rozpoczęto test (${count} pytań).`);
     });
+
+    async function finishExam(autoFinished = false) {
+      const wasSession = isSessionExamMode;
+      const wasTimed = isExamActive;
+      const wasRandom = isRandomMode;
+
+      stopExamTimer();
+      isExamActive = false;
+      isSessionExamMode = false;
+      isRandomMode = false;
+      syncWorkspaceVisibility();
+
+      let correct = 0;
+      let answeredCount = 0;
+      wrongIds.clear();
+
+      const detailsItems = examQuestionIds.map(qid => {
+        const item = randomSubset.find(x => x.id === qid) || allQuestions.find(x => x.id === qid);
+        const chosen = answeredMap.get(qid) || null;
+        if (chosen) answeredCount++;
+        const isRight = Boolean(item && chosen && chosen === item.correct);
+        if (isRight) {
+          correct++;
+        } else if (item) {
+          wrongIds.add(qid);
+        }
+        return {
+          questionId: qid,
+          text: item?.text || "",
+          options: item?.options || {},
+          correct: item?.correct || "A",
+          selectedAnswer: chosen,
+          explanation: item?.explanation || "",
+          pointsAwarded: isRight ? 1 : 0
+        };
+      });
+
+      const totalQ = examQuestionIds.length;
+      const passPts = Math.ceil(totalQ * 0.5);
+      const pct = totalQ > 0 ? Math.round((correct / totalQ) * 100) : 0;
+      const passed = totalQ > 0 && correct >= passPts;
+
+      scoreCorrect = correct;
+      scoreTotal = totalQ;
+      updateStats();
+
+      if (wasSession) {
+        const subId = `sub_${Date.now()}_${generateRandomDigits(4)}`;
+        const randomDigits = generateRandomDigits(6);
+        const submissionRecord = {
+          id: subId,
+          kind: "session_exam",
+          candidateId: loggedCandidate?.id || "",
+          candidateLogin: loggedCandidate?.login || "zdajacy",
+          candidateName: loggedCandidate?.name || loggedCandidate?.login || "Zdający",
+          qualificationLabel: activeSessionTitle || "Sesja egzaminacyjna",
+          items: detailsItems,
+          totalPoints: correct,
+          maxPoints: totalQ,
+          percentScore: pct,
+          passed,
+          graded: true,
+          resultHash: `#wynik-${subId}-${randomDigits}`,
+          submittedAt: new Date().toISOString()
+        };
+
+        localSubmissions = [submissionRecord, ...localSubmissions];
+        saveLocalList(LOCAL_SUB_KEY, localSubmissions);
+
+        try {
+          await addDoc(submissionsCol, {
+            ...submissionRecord,
+            createdAt: serverTimestamp()
+          });
+        } catch {
+          // ignore
+        }
+
+        renderCkeSelectsAndLists();
+        window.location.hash = `#wynik-${subId}-${randomDigits}`;
+        renderPublicResultFromHash();
+        showToast("Arkusz sesji został zapisany.");
+        return;
+      }
+
+      const prefix = autoFinished ? "Czas minął! " : "";
+      const statusLabel = passed ? `ZDANY (≥50%)` : `NIEZDANY (<50%)`;
+      examSummaryDetails.textContent =
+        `${prefix}Odpowiedziano na ${answeredCount} z ${totalQ} pytań. Wynik: ${correct} / ${totalQ} pkt (${pct}%) — ${statusLabel}.`;
+      examSummaryCard.classList.add("visible");
+
+      if (wasTimed || wasRandom) {
+        renderQuestions();
+      }
+    }
 
     finishExamBtn.addEventListener("click", () => finishExam(false));
     submitUserExamBtn.addEventListener("click", () => finishExam(false));
@@ -5933,7 +6037,6 @@
     reviewWrongExamBtn.addEventListener("click", () => {
       showOnlyWrong = true;
       onlyWrongBtn.classList.add("active-filter");
-      resetViewBtn.style.display = "inline-flex";
       renderQuestions();
     });
 
@@ -5949,117 +6052,57 @@
     onlyWrongBtn.addEventListener("click", () => {
       showOnlyWrong = !showOnlyWrong;
       onlyWrongBtn.classList.toggle("active-filter", showOnlyWrong);
-      if (showOnlyWrong) resetViewBtn.style.display = "inline-flex";
       renderQuestions();
     });
 
     randomTestBtn.addEventListener("click", () => {
       const pool = getBasePoolForSelection();
       if (pool.length === 0) {
-        showToast("Brak pytań w wybranej kwalifikacji.");
+        showToast("Brak pytań do wylosowania.");
         return;
       }
-
-      if (window.location.hash) {
-        window.location.hash = "";
-        publicResultView.classList.remove("active");
-      }
-
       const requested = parseInt(randomCountInput.value, 10) || 10;
       const count = Math.min(Math.max(1, requested), pool.length);
       randomSubset = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
       examQuestionIds = randomSubset.map(x => x.id);
       isRandomMode = true;
       isSessionExamMode = false;
-      isExamActive = false;
-      stopExamTimer();
-      answeredMap.clear();
-      wrongIds.clear();
-      scoreCorrect = 0;
-      scoreTotal = 0;
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
-      examSummaryCard.classList.remove("visible");
       resetViewBtn.style.display = "inline-flex";
       syncWorkspaceVisibility();
       renderQuestions();
-      showToast(`Wylosowano test: ${count} pytań.`);
+      showToast(`Wylosowano ${count} pytań.`);
     });
 
     resetViewBtn.addEventListener("click", () => {
       isRandomMode = false;
       isSessionExamMode = false;
-      isExamActive = false;
-      stopExamTimer();
       randomSubset = [];
       showOnlyWrong = false;
+      onlyWrongBtn.classList.remove("active-filter");
       searchQuery = "";
       searchInput.value = "";
-      onlyWrongBtn.classList.remove("active-filter");
       resetViewBtn.style.display = "none";
       syncWorkspaceVisibility();
       renderQuestions();
     });
 
     resetSessionBtn.addEventListener("click", () => {
-      stopExamTimer();
-      isExamActive = false;
-      isSessionExamMode = false;
-      isRandomMode = false;
       scoreCorrect = 0;
       scoreTotal = 0;
       answeredMap.clear();
       wrongIds.clear();
+      examQuestionIds = [];
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
-      resetViewBtn.style.display = "none";
       examSummaryCard.classList.remove("visible");
-      syncWorkspaceVisibility();
       renderQuestions();
       showToast("Sesja została wyzerowana.");
     });
 
-    document.addEventListener("keydown", (e) => {
-      const tag = document.activeElement?.tagName;
-      if (
-        tag === "INPUT" ||
-        tag === "TEXTAREA" ||
-        tag === "SELECT" ||
-        [authModal, examModal, randomSetModal, staffFloatingModal, assignSessionFloatingModal, floatingNoticeBackdrop]
-          .some(m => m.classList.contains("open"))
-      ) {
-        return;
-      }
-      if (!selectedQualification || visibleQuestions.length === 0) return;
-
-      const currentIdx = Math.max(0, visibleQuestions.findIndex(x => x.id === focusedQuestionId));
-      const activeQ = visibleQuestions[currentIdx];
-
-      if (e.key === "ArrowDown" || e.key.toLowerCase() === "j") {
-        e.preventDefault();
-        const nextIdx = Math.min(visibleQuestions.length - 1, currentIdx + 1);
-        const nextQ = visibleQuestions[nextIdx];
-        focusQuestion(nextQ.id);
-        document.getElementById(`card-${nextQ.id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } else if (e.key === "ArrowUp" || e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        const prevIdx = Math.max(0, currentIdx - 1);
-        const prevQ = visibleQuestions[prevIdx];
-        focusQuestion(prevQ.id);
-        document.getElementById(`card-${prevQ.id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } else if (["1", "2", "3", "4", "a", "b", "c", "d", "A", "B", "C", "D"].includes(e.key)) {
-        const mapKey = { "1": "A", "2": "B", "3": "C", "4": "D" };
-        const letter = (mapKey[e.key] || e.key).toUpperCase();
-        if (activeQ && activeQ.options?.[letter]) {
-          window.checkAnswer(activeQ.id, letter, activeQ.correct);
-        }
-      }
-    });
-
     renderCategoryControls();
-    renderQualificationsPicker();
-    renderCkeSelectsAndLists();
-    updateCandidateBanner();
+    updateStats();
     syncWorkspaceVisibility();
     renderPublicResultFromHash();
   </script>
