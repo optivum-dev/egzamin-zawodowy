@@ -749,6 +749,13 @@
       text-transform: none;
     }
 
+    .badge-class {
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      text-transform: none;
+    }
+
     .badge-role-nauczyciel {
       background: rgba(251, 191, 36, 0.16);
       color: #fde68a;
@@ -1491,7 +1498,7 @@
 
   <main class="container">
 
-    <!-- BANER ZALOGOWANEGO ZDĄJĄCEGO / OŚRODKA EGZAMINACYJNEGO -->
+    <!-- BANER ZALOGOWANEGO ZDAJĄCEGO / OŚRODKA EGZAMINACYJNEGO -->
     <section id="candidateBannerCard" class="glass-card">
       <div class="active-qual-banner" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
         <div>
@@ -1700,7 +1707,7 @@
               <div>
                 <h3 style="font-size:1.05rem; color:#7dd3fc;">👩‍🏫 Kadra ośrodka — nauczyciele i egzaminatorzy</h3>
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;">
-                  Dodawaj, edytuj i usuwaj konta nauczycieli oraz egzaminatorów przypisane do ośrodków.
+                  Dodawaj, edytuj i usuwaj konta nauczycieli oraz egzaminatorów, przypisuj klasę, ośrodek i sesje egzaminacyjne.
                 </p>
               </div>
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -1714,7 +1721,7 @@
 
             <div class="staff-toolbar">
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap; flex:1;">
-                <input type="text" id="staffSearchInput" placeholder="Szukaj po nazwisku, loginie lub ośrodku..." style="min-width:210px; flex:1;" />
+                <input type="text" id="staffSearchInput" placeholder="Szukaj po nazwisku, klasie, loginie lub ośrodku..." style="min-width:210px; flex:1;" />
                 <select id="staffRoleFilter">
                   <option value="ALL">Wszystkie role</option>
                   <option value="nauczyciel">Nauczyciele</option>
@@ -1734,7 +1741,7 @@
                     <th style="width:38px;">
                       <input type="checkbox" id="staffSelectAllCheckbox" title="Zaznacz wszystkich" />
                     </th>
-                    <th>Osoba</th>
+                    <th>Osoba i klasa</th>
                     <th>Rola</th>
                     <th>Konto i ośrodek</th>
                     <th>Login i hasło</th>
@@ -1756,7 +1763,7 @@
               <button type="button" id="cancelEditCandidateBtn" class="btn-glass" style="display:none; padding:0.32rem 0.7rem; font-size:0.8rem;">Anuluj edycję konta</button>
             </div>
             <p style="font-size:0.82rem; color:var(--text-muted);">
-              Twórz, edytuj i usuwaj konta zdających, przypisuj ośrodek egzaminacyjny oraz sesję egzaminacyjną.
+              Twórz, edytuj i usuwaj konta zdających, przypisuj klasę, ośrodek egzaminacyjny oraz sesję egzaminacyjną.
             </p>
 
             <form id="createCandidateForm" class="admin-grid" style="margin-top:0.85rem;">
@@ -1776,6 +1783,10 @@
                 <input type="text" id="candNameInput" required />
               </div>
               <div class="form-group">
+                <label for="candClassInput">Klasa (np. 3Ti, 4Tp)</label>
+                <input type="text" id="candClassInput" placeholder="np. 3Ti" />
+              </div>
+              <div class="form-group">
                 <label for="candCenterSelect">Placówka / Ośrodek egzaminacyjny</label>
                 <select id="candCenterSelect"></select>
               </div>
@@ -1783,7 +1794,7 @@
                 <label for="candSessionSelect">Przypisana sesja egzaminacyjna</label>
                 <select id="candSessionSelect"></select>
               </div>
-              <div class="form-group" style="justify-content:flex-end;">
+              <div class="form-group full" style="flex-direction:row; justify-content:flex-end;">
                 <button type="submit" id="saveCandidateBtn" class="btn-success">➕ Utwórz konto zdającego</button>
               </div>
             </form>
@@ -1836,7 +1847,7 @@
               <button type="button" id="cancelEditSessionBtn" class="btn-glass" style="display:none; padding:0.32rem 0.7rem; font-size:0.8rem;">Anuluj edycję sesji</button>
             </div>
             <p style="font-size:0.82rem; color:var(--text-muted);">
-              Twórz, edytuj i usuwaj sesje egzaminacyjne, przypisuj ośrodki oraz zdających, a system wylosuje pytania i zapisze je w bazie.
+              Twórz, edytuj i usuwaj sesje egzaminacyjne, przypisuj ośrodki, klasę oraz zdających, a system wylosuje pytania i zapisze je w bazie.
             </p>
 
             <form id="createSessionForm" class="admin-grid" style="margin-top:0.85rem;">
@@ -1849,14 +1860,18 @@
                 <select id="sessionCenterSelect"></select>
               </div>
               <div class="form-group">
-                <label for="sessionCandidateSelect">Przypisany zdający (opcjonalnie wszyscy w ośrodku)</label>
+                <label for="sessionClassInput">Klasa / oddział (opcjonalnie)</label>
+                <input type="text" id="sessionClassInput" placeholder="np. 3Ti lub wszystkie klasy" />
+              </div>
+              <div class="form-group">
+                <label for="sessionCandidateSelect">Przypisany zdający (opcjonalnie)</label>
                 <select id="sessionCandidateSelect"></select>
               </div>
               <div class="form-group">
                 <label for="sessionQuestionsCountInput">Liczba losowanych pytań dla sesji *</label>
                 <input type="number" id="sessionQuestionsCountInput" min="1" max="200" value="10" required />
               </div>
-              <div class="form-group full" style="flex-direction:row; justify-content:flex-end;">
+              <div class="form-group" style="justify-content:flex-end;">
                 <button type="submit" id="saveSessionBtn" class="btn-success">🎲 Losuj pytania i zapisz sesję</button>
               </div>
             </form>
@@ -1898,7 +1913,7 @@
         </div>
         <div class="picker-actions-right">
           <button type="button" id="random40NoTimerBtn" class="btn-primary">
-            🎲 Losuj zestaw (bez czasu)
+            🎲 Losuj zestaw
           </button>
           <button type="button" id="openAllQualificationsBtn" class="btn-glass">
             Wszystkie pytania (<span id="pickerTotalCount">0</span>)
@@ -2140,6 +2155,38 @@
     </div>
   </div>
 
+  <!-- PŁYWAJĄCE OKNO 2B: LOSUJ ZESTAW (LICZBA PYTAŃ DOMYŚLNIE 40 + KIERUNEK) -->
+  <div id="randomSetModal" class="modal-backdrop">
+    <div class="modal-box" id="randomSetModalBox">
+      <div class="modal-header" data-drag-box="randomSetModalBox">
+        <div class="auth-brand-row">
+          <div class="auth-icon-badge">🎲</div>
+          <div>
+            <h3 style="font-size:1.2rem; font-weight:800;">Losuj zestaw pytań</h3>
+            <p class="auth-subtitle">Podaj liczbę pytań (domyślnie 40) oraz wybierz kierunek kształcenia.</p>
+          </div>
+        </div>
+        <button type="button" id="closeRandomSetModal" class="btn-glass" style="padding:0.38rem 0.72rem;" title="Zamknij">✕</button>
+      </div>
+
+      <form id="randomSetForm" style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="form-group">
+          <label for="randomSetCategorySelect">Z jakiego kierunku losować pytania?</label>
+          <select id="randomSetCategorySelect"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="randomSetCountInput">Ile pytań wylosować? (domyślnie 40)</label>
+          <input type="number" id="randomSetCountInput" min="1" max="500" value="40" required />
+        </div>
+
+        <button type="submit" class="btn-primary" style="justify-content:center; padding:0.75rem; font-size:0.95rem;">
+          🎲 Wylosuj zestaw
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- PŁYWAJĄCE OKNO 3: DODAWANIE / EDYCJA NAUCZYCIELA LUB EGZAMINATORA -->
   <div id="staffFloatingModal" class="modal-backdrop">
     <div class="modal-box floating-wide" id="staffFloatingBox">
@@ -2148,7 +2195,7 @@
           <div class="auth-icon-badge">👩‍🏫</div>
           <div>
             <h3 id="staffModalTitle" style="font-size:1.15rem; font-weight:800;">Dodaj członka kadry</h3>
-            <p class="auth-subtitle">Zakłada konto, przypisuje do ośrodka i generuje login oraz hasło.</p>
+            <p class="auth-subtitle">Zakłada konto, przypisuje klasę, ośrodek i sesję egzaminacyjną.</p>
           </div>
         </div>
         <button type="button" id="closeStaffFloatingModal" class="btn-glass" style="padding:0.38rem 0.72rem;" title="Zamknij">✕</button>
@@ -2172,8 +2219,16 @@
             </select>
           </div>
           <div class="form-group">
+            <label for="staffClassInput">Przypisana klasa (np. 3Ti, 4Tp)</label>
+            <input type="text" id="staffClassInput" placeholder="np. 3Ti" />
+          </div>
+          <div class="form-group">
             <label for="staffCenterSelect">Przypisany ośrodek</label>
             <select id="staffCenterSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="staffSessionSelect">Przypisz sesję egzaminacyjną</label>
+            <select id="staffSessionSelect"></select>
           </div>
 
           <div class="form-group full">
@@ -2195,7 +2250,7 @@
 
         <div class="floating-footer-actions">
           <button type="button" id="cancelStaffFloatingBtn" class="btn-glass">Anuluj</button>
-          <button type="submit" id="saveStaffFloatingBtn" class="btn-success">✓ Załóż konto i przypisz do ośrodka</button>
+          <button type="submit" id="saveStaffFloatingBtn" class="btn-success">✓ Załóż konto i przypisz</button>
         </div>
       </form>
     </div>
@@ -2392,6 +2447,12 @@
     const egzaminatorCkeSection = document.getElementById("egzaminator-cke");
 
     const random40NoTimerBtn = document.getElementById("random40NoTimerBtn");
+    const randomSetModal = document.getElementById("randomSetModal");
+    const closeRandomSetModal = document.getElementById("closeRandomSetModal");
+    const randomSetForm = document.getElementById("randomSetForm");
+    const randomSetCategorySelect = document.getElementById("randomSetCategorySelect");
+    const randomSetCountInput = document.getElementById("randomSetCountInput");
+
     const submitUserExamBtn = document.getElementById("submitUserExamBtn");
 
     const openAddTeacherFloatingBtn = document.getElementById("openAddTeacherFloatingBtn");
@@ -2412,7 +2473,9 @@
     const staffFirstNameInput = document.getElementById("staffFirstNameInput");
     const staffLastNameInput = document.getElementById("staffLastNameInput");
     const staffRoleSelect = document.getElementById("staffRoleSelect");
+    const staffClassInput = document.getElementById("staffClassInput");
     const staffCenterSelect = document.getElementById("staffCenterSelect");
+    const staffSessionSelect = document.getElementById("staffSessionSelect");
     const staffGeneratedLoginInput = document.getElementById("staffGeneratedLoginInput");
     const staffGeneratedPassInput = document.getElementById("staffGeneratedPassInput");
     const regenerateStaffCredsBtn = document.getElementById("regenerateStaffCredsBtn");
@@ -2440,6 +2503,7 @@
     const candLoginInput = document.getElementById("candLoginInput");
     const candPassInput = document.getElementById("candPassInput");
     const candNameInput = document.getElementById("candNameInput");
+    const candClassInput = document.getElementById("candClassInput");
     const candCenterSelect = document.getElementById("candCenterSelect");
     const candSessionSelect = document.getElementById("candSessionSelect");
     const generateCandPassBtn = document.getElementById("generateCandPassBtn");
@@ -2461,6 +2525,7 @@
     const createSessionForm = document.getElementById("createSessionForm");
     const sessionTitleInput = document.getElementById("sessionTitleInput");
     const sessionCenterSelect = document.getElementById("sessionCenterSelect");
+    const sessionClassInput = document.getElementById("sessionClassInput");
     const sessionCandidateSelect = document.getElementById("sessionCandidateSelect");
     const sessionQuestionsCountInput = document.getElementById("sessionQuestionsCountInput");
     const saveSessionBtn = document.getElementById("saveSessionBtn");
@@ -2698,6 +2763,7 @@
         if (matchesId || matchesName) {
           const fullName = `${person.firstName || ""} ${person.lastName || ""}`.trim() || person.login || "Pracownik";
           const roleLabel = person.role === "egzaminator" ? "Egzaminator" : "Nauczyciel";
+          const className = person.className || "";
           const sessions = Array.isArray(person.assignedSessions) ? person.assignedSessions : [];
           const key = fullName.toLowerCase();
           if (!seen.has(key)) {
@@ -2705,6 +2771,7 @@
             entries.push({
               name: fullName,
               roleLabel,
+              className,
               login: person.login || "",
               sessions
             });
@@ -2722,6 +2789,7 @@
             entries.push({
               name: clean,
               roleLabel: "",
+              className: "",
               login: "",
               sessions: []
             });
@@ -2836,7 +2904,7 @@
       if (e.target === floatingNoticeBackdrop) closeFloatingModal(floatingNoticeBackdrop);
     });
 
-    [authModal, examModal, staffFloatingModal, assignSessionFloatingModal].forEach(backdrop => {
+    [authModal, examModal, randomSetModal, staffFloatingModal, assignSessionFloatingModal].forEach(backdrop => {
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) closeFloatingModal(backdrop);
       });
@@ -2844,7 +2912,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        [floatingNoticeBackdrop, assignSessionFloatingModal, staffFloatingModal, examModal, authModal]
+        [floatingNoticeBackdrop, assignSessionFloatingModal, staffFloatingModal, randomSetModal, examModal, authModal]
           .forEach(closeFloatingModal);
       }
     });
@@ -2916,15 +2984,14 @@
       });
     });
 
-    // ==================== KADRA ====================
-    function populateStaffCentersSelect(preferredCenterName = "") {
+    // ==================== KADRA (NAUCZYCIELE I EGZAMINATORZY) ====================
+    function populateStaffFormSelects(preferredCenterName = "", preferredSessionTitle = "") {
       const centers = getApprovedCenters();
-      const optionsHtml = [
+      staffCenterSelect.innerHTML = [
         `<option value="">— Brak przypisanego ośrodka —</option>`,
         ...centers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`)
       ].join("");
 
-      staffCenterSelect.innerHTML = optionsHtml;
       if (preferredCenterName) {
         const found = Array.from(staffCenterSelect.options).some(opt => opt.value === preferredCenterName);
         if (!found) {
@@ -2934,6 +3001,23 @@
           staffCenterSelect.appendChild(extra);
         }
         staffCenterSelect.value = preferredCenterName;
+      }
+
+      const sessions = getAllSessions();
+      staffSessionSelect.innerHTML = [
+        `<option value="">— Brak przypisanej sesji —</option>`,
+        ...sessions.map(s => `<option value="${escapeHtml(s.title)}">${escapeHtml(s.title)}</option>`)
+      ].join("");
+
+      if (preferredSessionTitle) {
+        const foundSess = Array.from(staffSessionSelect.options).some(opt => opt.value === preferredSessionTitle);
+        if (!foundSess) {
+          const extraSess = document.createElement("option");
+          extraSess.value = preferredSessionTitle;
+          extraSess.textContent = preferredSessionTitle;
+          staffSessionSelect.appendChild(extraSess);
+        }
+        staffSessionSelect.value = preferredSessionTitle;
       }
 
       const prevFilter = staffCenterFilter.value;
@@ -2999,7 +3083,11 @@
     });
 
     function openAddStaffFloatingModal(role = "nauczyciel", existingPerson = null) {
-      populateStaffCentersSelect(existingPerson?.centerName || "");
+      const firstSess = Array.isArray(existingPerson?.assignedSessions) && existingPerson.assignedSessions.length > 0
+        ? existingPerson.assignedSessions[0]
+        : "";
+      populateStaffFormSelects(existingPerson?.centerName || "", firstSess);
+
       if (existingPerson) {
         editingStaffId = existingPerson.id;
         staffModalTitle.textContent = existingPerson.role === "egzaminator"
@@ -3008,21 +3096,25 @@
         staffFirstNameInput.value = existingPerson.firstName || "";
         staffLastNameInput.value = existingPerson.lastName || "";
         staffRoleSelect.value = existingPerson.role || "nauczyciel";
+        staffClassInput.value = existingPerson.className || "";
         staffCenterSelect.value = existingPerson.centerName || "";
+        staffSessionSelect.value = firstSess;
         staffGeneratedLoginInput.value = existingPerson.login || "";
         staffGeneratedPassInput.value = existingPerson.password || generateRandomPassword(10);
-        saveStaffFloatingBtn.textContent = "💾 Zapisz konto i przypisanie";
+        saveStaffFloatingBtn.textContent = "💾 Zapisz konto i przypisania";
       } else {
         editingStaffId = null;
         staffFloatingForm.reset();
         staffRoleSelect.value = role;
+        staffClassInput.value = "";
         staffCenterSelect.value = "";
+        staffSessionSelect.value = "";
         staffModalTitle.textContent = role === "egzaminator"
           ? "➕ Dodaj egzaminatora i wygeneruj konto"
           : "➕ Dodaj nauczyciela i wygeneruj konto";
         staffGeneratedLoginInput.value = generateStaffLogin("", "", role, null);
         staffGeneratedPassInput.value = generateRandomPassword(10);
-        saveStaffFloatingBtn.textContent = "✓ Załóż konto i przypisz do ośrodka";
+        saveStaffFloatingBtn.textContent = "✓ Załóż konto i przypisz";
       }
       openFloatingModal(staffFloatingModal, document.getElementById("staffFloatingBox"));
       staffFirstNameInput.focus();
@@ -3075,7 +3167,9 @@
       const firstName = staffFirstNameInput.value.trim();
       const lastName = staffLastNameInput.value.trim();
       const role = staffRoleSelect.value === "egzaminator" ? "egzaminator" : "nauczyciel";
+      const className = staffClassInput.value.trim();
       const centerName = staffCenterSelect.value.trim();
+      const chosenSession = staffSessionSelect.value.trim();
       const login = staffGeneratedLoginInput.value.trim();
       const password = staffGeneratedPassInput.value.trim();
       if (!firstName || !lastName || !login || !password) return;
@@ -3084,16 +3178,22 @@
       const wasEditing = Boolean(editingStaffId);
       const existing = wasEditing ? getAllStaff().find(s => s.id === editingStaffId) : null;
 
+      let assignedSessions = Array.isArray(existing?.assignedSessions) ? [...existing.assignedSessions] : [];
+      if (chosenSession && !assignedSessions.includes(chosenSession)) {
+        assignedSessions.push(chosenSession);
+      }
+
       const recordData = {
         firstName,
         lastName,
         role,
+        className,
         accountCreated: true,
         centerId: centerObj?.id || "",
         centerName,
         login,
         password,
-        assignedSessions: existing?.assignedSessions || []
+        assignedSessions
       };
 
       if (wasEditing) {
@@ -3137,8 +3237,10 @@
           <p><strong>${escapeHtml(firstName)} ${escapeHtml(lastName)}</strong> (${role === "egzaminator" ? "Egzaminator" : "Nauczyciel"})</p>
           <div>
             <span class="badge badge-account">✓ Konto założone</span>
+            ${className ? `<span class="badge badge-class">🎓 Klasa: ${escapeHtml(className)}</span>` : ""}
             ${centerName ? `<span class="badge badge-center">🏫 ${escapeHtml(centerName)}</span>` : ""}
           </div>
+          ${chosenSession ? `<p style="font-size:0.84rem;">Przypisana sesja: <strong>${escapeHtml(chosenSession)}</strong></p>` : ""}
           <div class="creds-box">
             <div>Login: <strong>${escapeHtml(login)}</strong></div>
             <div>Hasło: <strong>${escapeHtml(password)}</strong></div>
@@ -3156,7 +3258,7 @@
         if (roleVal !== "ALL" && person.role !== roleVal) return false;
         if (centerVal !== "ALL" && (person.centerName || "") !== centerVal) return false;
         if (!qTerm) return true;
-        const hay = `${person.firstName || ""} ${person.lastName || ""} ${person.login || ""} ${person.centerName || ""} ${person.role || ""}`.toLowerCase();
+        const hay = `${person.firstName || ""} ${person.lastName || ""} ${person.className || ""} ${person.login || ""} ${person.centerName || ""} ${person.role || ""}`.toLowerCase();
         return hay.includes(qTerm);
       });
     }
@@ -3194,7 +3296,7 @@
     staffCenterFilter.addEventListener("change", renderStaffTable);
 
     function renderStaffTable() {
-      populateStaffCentersSelect();
+      populateStaffFormSelects();
       const list = getFilteredStaff();
 
       if (list.length === 0) {
@@ -3219,6 +3321,10 @@
           ? `<span class="badge badge-account">✓ Konto założone</span>`
           : `<span class="badge badge-qual">Brak konta</span>`;
 
+        const classBadge = person.className
+          ? `<span class="badge badge-class">🎓 Klasa: ${escapeHtml(person.className)}</span>`
+          : "";
+
         const centerBadge = person.centerName
           ? `<span class="badge badge-center">🏫 ${escapeHtml(person.centerName)}</span>`
           : `<span class="badge badge-qual">Brak ośrodka</span>`;
@@ -3233,7 +3339,12 @@
             <td>
               <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleStaffCheckbox('${escapeHtml(person.id)}', this.checked)" />
             </td>
-            <td><strong>${escapeHtml(person.firstName || "")} ${escapeHtml(person.lastName || "")}</strong></td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:0.25rem; align-items:flex-start;">
+                <strong>${escapeHtml(person.firstName || "")} ${escapeHtml(person.lastName || "")}</strong>
+                ${classBadge}
+              </div>
+            </td>
             <td>${roleBadge}</td>
             <td>
               <div style="display:flex; flex-direction:column; gap:0.3rem; align-items:flex-start;">
@@ -3267,7 +3378,7 @@
 
       floatingSelectedCountSpan.textContent = String(chosen.length);
       floatingSelectedUsersPreview.innerHTML = chosen.map(u =>
-        `<span class="session-chip">${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)} (${u.role === "egzaminator" ? "Egzaminator" : "Nauczyciel"}${u.centerName ? ` • ${escapeHtml(u.centerName)}` : ""})</span>`
+        `<span class="session-chip">${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)} (${u.role === "egzaminator" ? "Egzaminator" : "Nauczyciel"}${u.className ? ` • kl. ${escapeHtml(u.className)}` : ""}${u.centerName ? ` • ${escapeHtml(u.centerName)}` : ""})</span>`
       ).join("");
 
       const sessions = getAllSessions();
@@ -3350,8 +3461,8 @@
 
       const prevSessCand = sessionCandidateSelect.value;
       sessionCandidateSelect.innerHTML = [
-        `<option value="">— Wszyscy zdający w ośrodku —</option>`,
-        ...candidates.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name || c.login)} (${escapeHtml(c.login)})</option>`)
+        `<option value="">— Wszyscy zdający w ośrodku / klasie —</option>`,
+        ...candidates.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name || c.login)}${c.className ? ` [${escapeHtml(c.className)}]` : ""} (${escapeHtml(c.login)})</option>`)
       ].join("");
       if (prevSessCand && candidates.some(c => c.id === prevSessCand)) sessionCandidateSelect.value = prevSessCand;
 
@@ -3542,9 +3653,10 @@
         const staffHtml = staffEntries.length
           ? `<div class="center-staff-list">${staffEntries.map(st => {
               const rolePart = st.roleLabel ? ` (${escapeHtml(st.roleLabel)})` : "";
+              const clsPart = st.className ? ` • kl. <strong>${escapeHtml(st.className)}</strong>` : "";
               const loginPart = st.login ? ` • login: <code>${escapeHtml(st.login)}</code>` : "";
               const sessPart = st.sessions?.length ? ` • sesje: ${escapeHtml(st.sessions.join(", "))}` : "";
-              return `<div class="center-staff-item"><strong>${escapeHtml(st.name)}</strong>${rolePart}${loginPart}${sessPart}</div>`;
+              return `<div class="center-staff-item"><strong>${escapeHtml(st.name)}</strong>${rolePart}${clsPart}${loginPart}${sessPart}</div>`;
             }).join("")}</div>`
           : `<span style="color:var(--text-muted); font-size:0.8rem;">Brak przypisanej kadry</span>`;
 
@@ -3574,7 +3686,7 @@
       }).join("");
     }
 
-    // ==================== KONTA ZDĄJĄCYCH ====================
+    // ==================== KONTA ZDAJĄCYCH ====================
     generateCandPassBtn.addEventListener("click", () => {
       candPassInput.value = generateRandomPassword(8);
     });
@@ -3594,6 +3706,7 @@
       const login = candLoginInput.value.trim();
       const password = candPassInput.value.trim();
       const name = candNameInput.value.trim() || login;
+      const className = candClassInput.value.trim();
       const centerId = candCenterSelect.value;
       const sessionId = candSessionSelect.value;
       if (!login || !password) return;
@@ -3605,6 +3718,7 @@
         login,
         password,
         name,
+        className,
         centerId: centerObj?.id || "",
         centerName: centerObj?.name || "",
         sessionId: sessionId || ""
@@ -3651,6 +3765,7 @@
       candLoginInput.value = cand.login || "";
       candPassInput.value = cand.password || "";
       candNameInput.value = cand.name || "";
+      candClassInput.value = cand.className || "";
       candCenterSelect.value = cand.centerId || "";
       candSessionSelect.value = cand.sessionId || "";
       candidateFormTitle.textContent = `✏️ Edycja konta zdającego: ${cand.login}`;
@@ -3695,7 +3810,10 @@
         const sess = sessions.find(s => s.id === c.sessionId);
         return `
           <div class="candidate-card">
-            <strong>${escapeHtml(c.name || c.login)}</strong>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              <strong>${escapeHtml(c.name || c.login)}</strong>
+              ${c.className ? `<span class="badge badge-class">🎓 Klasa: ${escapeHtml(c.className)}</span>` : ""}
+            </div>
             <span>Login: <strong>${escapeHtml(c.login)}</strong> • Hasło: <strong>${escapeHtml(c.password)}</strong></span>
             <span>Ośrodek: <strong>${escapeHtml(c.centerName || "Brak")}</strong></span>
             <span>Sesja: ${escapeHtml(sess ? sess.title : "Brak")}</span>
@@ -3740,6 +3858,7 @@
       e.preventDefault();
       const title = sessionTitleInput.value.trim();
       const centerId = sessionCenterSelect.value;
+      const className = sessionClassInput.value.trim();
       const candidateId = sessionCandidateSelect.value;
       const count = parseInt(sessionQuestionsCountInput.value, 10) || 1;
 
@@ -3757,6 +3876,7 @@
           title,
           centerId: centerObj?.id || "",
           centerName: centerObj?.name || "",
+          className,
           candidateId: candObj?.id || "",
           candidateName: candObj?.name || candObj?.login || "",
           questions: drawnQuestions
@@ -3790,6 +3910,7 @@
         title,
         centerId: centerObj?.id || "",
         centerName: centerObj?.name || "",
+        className,
         candidateId: candObj?.id || "",
         candidateName: candObj?.name || candObj?.login || "",
         questions: drawnQuestions,
@@ -3818,6 +3939,7 @@
       editingSessionId = sess.id;
       sessionTitleInput.value = sess.title || "";
       sessionCenterSelect.value = sess.centerId || "";
+      sessionClassInput.value = sess.className || "";
       sessionCandidateSelect.value = sess.candidateId || "";
       sessionQuestionsCountInput.value = String((sess.questions || []).length || 1);
       sessionFormTitle.textContent = `✏️ Edycja sesji: ${sess.title}`;
@@ -3858,6 +3980,10 @@
       }
       const byCandidate = sessions.find(s => s.candidateId && s.candidateId === cand.id);
       if (byCandidate) return byCandidate;
+      if (cand.className) {
+        const byClass = sessions.find(s => s.className && s.className.trim().toLowerCase() === cand.className.trim().toLowerCase());
+        if (byClass) return byClass;
+      }
       if (cand.centerId) {
         const byCenter = sessions.find(s => s.centerId === cand.centerId);
         if (byCenter) return byCenter;
@@ -3915,9 +4041,12 @@
       }
       sessionsListGrid.innerHTML = list.map(s => `
         <div class="candidate-card">
-          <strong>${escapeHtml(s.title)}</strong>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <strong>${escapeHtml(s.title)}</strong>
+            ${s.className ? `<span class="badge badge-class">🎓 Klasa: ${escapeHtml(s.className)}</span>` : ""}
+          </div>
           <span>Ośrodek: <strong>${escapeHtml(s.centerName || "Brak")}</strong></span>
-          <span>Zdający: ${escapeHtml(s.candidateName || "Wszyscy w ośrodku")}</span>
+          <span>Zdający: ${escapeHtml(s.candidateName || (s.className ? `Klasa ${s.className}` : "Wszyscy w ośrodku"))}</span>
           <span>Wylosowane pytania: <strong>${(s.questions || []).length}</strong></span>
           <div class="card-crud-actions">
             <button type="button" class="btn-primary" style="padding:0.3rem 0.6rem; font-size:0.76rem;" onclick="launchSessionExam('${escapeHtml(s.id)}')">▶ Uruchom</button>
@@ -3932,10 +4061,11 @@
       if (loggedCandidate) {
         const center = getApprovedCenters().find(c => c.id === loggedCandidate.centerId);
         const centerLabel = center?.name || loggedCandidate.centerName || "Brak przypisanego ośrodka";
+        const classLabel = loggedCandidate.className ? ` • Klasa: ${loggedCandidate.className}` : "";
         const sess = getAssignedSessionForCandidate(loggedCandidate);
 
         candidateBannerCard.classList.add("visible");
-        candidateBannerTitle.textContent = `Zdający: ${loggedCandidate.name || loggedCandidate.login} (${loggedCandidate.login})`;
+        candidateBannerTitle.textContent = `Zdający: ${loggedCandidate.name || loggedCandidate.login} (${loggedCandidate.login})${classLabel}`;
         candidateBannerCenter.textContent = `Ośrodek egzaminacyjny: ${centerLabel}`;
         candidateBannerSession.textContent = sess
           ? `Przypisana sesja: ${sess.title} (${(sess.questions || []).length} pytań)`
@@ -4580,8 +4710,8 @@
 
       if (String(selectedQualification).startsWith("SESSION:")) {
         activeQualificationHeading.textContent = `Sesja: ${activeSessionTitle || "Egzamin"}`;
-      } else if (selectedQualification === "RANDOM-SET") {
-        activeQualificationHeading.textContent = "Losowy zestaw pytań (bez limitu czasu)";
+      } else if (String(selectedQualification).startsWith("RANDOM-SET")) {
+        activeQualificationHeading.textContent = activeSessionTitle || "Losowy zestaw pytań";
       } else if (selectedQualification === "ALL") {
         activeQualificationHeading.textContent = "Wszystkie kwalifikacje";
       } else {
@@ -4654,13 +4784,43 @@
       openStartConfigModal("ALL", allQuestions.length);
     });
 
-    random40NoTimerBtn.addEventListener("click", () => {
-      const sourcePool = pickerCategory === "all"
+    // ==================== LOSUJ ZESTAW (PYTANIE O LICZBĘ — DOMYŚLNIE 40 — ORAZ KIERUNEK) ====================
+    function openRandomSetModal() {
+      const categories = getAllCategories();
+      const defaultCat = pickerCategory !== "all" && categories.some(c => c.id === pickerCategory)
+        ? pickerCategory
+        : "all";
+
+      randomSetCategorySelect.innerHTML = [
+        `<option value="all">Wszystkie kierunki (${allQuestions.length} pytań)</option>`,
+        ...categories.map(cat => {
+          const cnt = allQuestions.filter(qItem => qItem.category === cat.id).length;
+          return `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.label)} (${cnt} pytań)</option>`;
+        })
+      ].join("");
+
+      randomSetCategorySelect.value = defaultCat;
+      randomSetCountInput.value = "40";
+      randomSetCountInput.max = String(Math.max(1, allQuestions.length));
+      openFloatingModal(randomSetModal, document.getElementById("randomSetModalBox"));
+      randomSetCountInput.focus();
+      randomSetCountInput.select();
+    }
+
+    random40NoTimerBtn.addEventListener("click", openRandomSetModal);
+    closeRandomSetModal.addEventListener("click", () => closeFloatingModal(randomSetModal));
+
+    randomSetForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const chosenCat = randomSetCategorySelect.value;
+      const requestedCount = Math.max(1, parseInt(randomSetCountInput.value, 10) || 40);
+
+      const sourcePool = chosenCat === "all"
         ? allQuestions
-        : allQuestions.filter(qItem => qItem.category === pickerCategory);
+        : allQuestions.filter(qItem => qItem.category === chosenCat);
 
       if (sourcePool.length === 0) {
-        showToast("Brak pytań w bazie do wylosowania.");
+        showToast("Brak pytań w wybranym kierunku.");
         return;
       }
 
@@ -4669,13 +4829,16 @@
         publicResultView.classList.remove("active");
       }
 
+      closeFloatingModal(randomSetModal);
       stopExamTimer();
-      const count = sourcePool.length;
+
+      const count = Math.min(requestedCount, sourcePool.length);
       const shuffled = [...sourcePool].sort(() => Math.random() - 0.5).slice(0, count);
+      const catLabel = chosenCat === "all" ? "Wszystkie kierunki" : getCategoryMeta(chosenCat).label;
 
       randomSubset = shuffled;
       examQuestionIds = shuffled.map(x => x.id);
-      activeSessionTitle = "";
+      activeSessionTitle = `Losowy zestaw (${count} pytań) — ${catLabel}`;
 
       answeredMap.clear();
       wrongIds.clear();
@@ -4693,7 +4856,7 @@
       resetViewBtn.style.display = "none";
       syncWorkspaceVisibility();
       renderQuestions();
-      showToast(`Wylosowano ${count} pytań bez limitu czasu.`);
+      showToast(`Wylosowano ${count} pytań z kierunku: ${catLabel}.`);
     });
 
     function renderQualificationsPicker() {
@@ -5027,7 +5190,7 @@
       } else if (loggedCandidate) {
         adminPanel.classList.remove("active");
         adminStatusBadge.style.display = "inline-flex";
-        adminStatusBadge.textContent = `● Zdający: ${loggedCandidate.name || loggedCandidate.login}`;
+        adminStatusBadge.textContent = `● Zdający: ${loggedCandidate.name || loggedCandidate.login}${loggedCandidate.className ? ` (${loggedCandidate.className})` : ""}`;
         openLoginScreenBtn.style.display = "none";
         openRegisterScreenBtn.style.display = "none";
         logoutBtn.style.display = "inline-flex";
@@ -5106,6 +5269,7 @@
         id: match.id,
         login: match.login,
         name: match.name || match.login,
+        className: match.className || "",
         centerId: match.centerId || "",
         centerName: match.centerName || "",
         sessionId: match.sessionId || ""
@@ -5519,7 +5683,8 @@
                 ${optionsHtml}
               </div>
               <div class="explanation-box ${expVisibleClass}" id="exp-${item.id}">
-                <strong>Wyjaśnienie:</strong> ${escapeHtml(item.explanation || `Poprawna odpowiedź to ${item.correct}.`)}
+                <strong>Poprawna odpowiedź: ${item.correct}.</strong>
+                ${item.explanation ? `<br/>${escapeHtml(item.explanation)}` : ""}
               </div>
             </div>
           </article>
@@ -5527,81 +5692,69 @@
       }).join("");
     }
 
-    window.focusQuestion = (qid) => {
-      focusedQuestionId = qid;
-      document.querySelectorAll(".question-card").forEach(card => {
-        card.classList.toggle("focused-question", card.id === `card-${qid}`);
-      });
+    window.focusQuestion = (id) => {
+      if (focusedQuestionId === id) return;
+      focusedQuestionId = id;
+      document.querySelectorAll(".question-card.focused-question").forEach(el => el.classList.remove("focused-question"));
+      const target = document.getElementById(`card-${id}`);
+      if (target) target.classList.add("focused-question");
     };
 
-    window.checkAnswer = (qid, selected, correct) => {
-      focusedQuestionId = qid;
-      const deferredMode = isExamActive || isSessionExamMode || isRandomMode;
+    window.checkAnswer = (questionId, chosenLetter, correctLetter) => {
+      focusQuestion(questionId);
 
-      if (deferredMode) {
-        answeredMap.set(qid, selected);
-        const card = document.getElementById(`card-${qid}`);
-        card.querySelectorAll(".option-btn").forEach(btn => {
-          const isSelected = btn.getAttribute("data-letter") === selected;
-          btn.classList.toggle("selected-exam", isSelected);
-          const icon = btn.querySelector(".option-status-icon");
-          if (icon) icon.textContent = isSelected ? "●" : "";
-        });
+      if (isExamActive || isSessionExamMode || isRandomMode) {
+        answeredMap.set(questionId, chosenLetter);
+        const card = document.getElementById(`card-${questionId}`);
+        if (card) {
+          card.querySelectorAll(".option-btn").forEach(btn => {
+            const isSelected = btn.getAttribute("data-letter") === chosenLetter;
+            btn.classList.toggle("selected-exam", isSelected);
+            const icon = btn.querySelector(".option-status-icon");
+            if (icon) icon.textContent = isSelected ? "●" : "";
+          });
+        }
         updateStats();
         return;
       }
 
-      if (answeredMap.has(qid)) return;
-      answeredMap.set(qid, selected);
+      if (answeredMap.has(questionId)) return;
+
+      answeredMap.set(questionId, chosenLetter);
       scoreTotal++;
 
-      if (selected === correct) {
-        scoreCorrect++;
-        wrongIds.delete(qid);
-      } else {
-        wrongIds.add(qid);
+      const card = document.getElementById(`card-${questionId}`);
+      if (card) {
+        card.classList.add(chosenLetter === correctLetter ? "answered-correct" : "answered-wrong");
+        const buttons = card.querySelectorAll(".option-btn");
+        buttons.forEach(btn => {
+          btn.disabled = true;
+          const letter = btn.getAttribute("data-letter");
+          const icon = btn.querySelector(".option-status-icon");
+          if (letter === correctLetter) {
+            btn.classList.add("correct");
+            if (icon) icon.textContent = "✓";
+          } else if (letter === chosenLetter && chosenLetter !== correctLetter) {
+            btn.classList.add("wrong");
+            if (icon) icon.textContent = "✕";
+          }
+        });
       }
 
-      const card = document.getElementById(`card-${qid}`);
-      card.classList.add(selected === correct ? "answered-correct" : "answered-wrong");
+      if (chosenLetter === correctLetter) {
+        scoreCorrect++;
+        wrongIds.delete(questionId);
+      } else {
+        wrongIds.add(questionId);
+      }
 
-      const buttons = card.querySelectorAll(".option-btn");
-      const expBox = document.getElementById(`exp-${qid}`);
+      const expBox = document.getElementById(`exp-${questionId}`);
+      if (expBox) expBox.classList.add("visible");
 
-      buttons.forEach(btn => {
-        btn.disabled = true;
-        const letter = btn.getAttribute("data-letter");
-        const icon = btn.querySelector(".option-status-icon");
-        if (letter === correct) {
-          btn.classList.add("correct");
-          if (icon) icon.textContent = "✓";
-        } else if (letter === selected && selected !== correct) {
-          btn.classList.add("wrong");
-          if (icon) icon.textContent = "✕";
-        }
-      });
-
-      expBox.classList.add("visible");
       updateStats();
     };
 
-    document.addEventListener("keydown", (e) => {
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (!selectedQualification || !focusedQuestionId) return;
-
-      const mapKey = { a: "A", "1": "A", b: "B", "2": "B", c: "C", "3": "C", d: "D", "4": "D" };
-      const chosen = mapKey[e.key.toLowerCase()];
-      if (!chosen) return;
-
-      const qItem = allQuestions.find(item => item.id === focusedQuestionId);
-      const deferredMode = isExamActive || isSessionExamMode || isRandomMode;
-      if (!qItem || (answeredMap.has(qItem.id) && !deferredMode)) return;
-
-      window.checkAnswer(qItem.id, chosen, qItem.correct);
-    });
-
-    function formatSeconds(sec) {
+    function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
@@ -5616,130 +5769,134 @@
       finishExamBtn.style.display = "none";
     }
 
-    async function finishExam(autoByTime = false) {
-      stopExamTimer();
+    async function finishExam(autoFinished = false) {
+      const wasSession = isSessionExamMode;
+      const wasRandom = isRandomMode;
 
-      const wasSessionExam = isSessionExamMode;
-      const activePool = wasSessionExam
-        ? sessionExamQuestions
-        : (isRandomMode && randomSubset.length > 0 ? randomSubset : getBasePoolForSelection());
-
-      const targetIds = examQuestionIds.length > 0 ? examQuestionIds : activePool.map(x => x.id);
-      const maxPts = targetIds.length;
-      const passPts = Math.ceil(maxPts * 0.5);
-
-      let correctCount = 0;
-      let answeredCount = 0;
-      wrongIds.clear();
-
-      const items = targetIds.map(qid => {
-        const qItem = activePool.find(x => x.id === qid) || allQuestions.find(x => x.id === qid) || {};
-        const chosen = answeredMap.get(qid) || "";
-        const isCorrect = Boolean(chosen && qItem.correct && chosen === qItem.correct);
-        if (chosen) answeredCount++;
-        if (isCorrect) {
-          correctCount++;
-        } else {
-          wrongIds.add(qid);
-        }
-        return {
-          questionId: qid,
-          text: qItem.text || "",
-          options: qItem.options || {},
-          correct: qItem.correct || "—",
-          explanation: qItem.explanation || "",
-          selectedAnswer: chosen,
-          pointsAwarded: isCorrect ? 1 : 0
-        };
-      });
-
-      scoreCorrect = correctCount;
-      scoreTotal = maxPts;
-      const pct = maxPts > 0 ? Math.round((correctCount / maxPts) * 100) : 0;
-      const passed = maxPts > 0 && correctCount >= passPts;
-
-      examSummaryDetails.textContent = `${autoByTime ? "Czas minął! " : ""}Wynik: ${correctCount} / ${maxPts} (${pct}%) • Próg zdawalności: 50% (${passPts}/${maxPts}) — ${passed ? "ZDANY" : "NIEZDANY"} • Odpowiedziano na ${answeredCount} pytań.`;
-      examSummaryCard.classList.add("visible");
-
-      const randomDigits = generateRandomDigits(6);
-      const clientNonce = `nonce_${Date.now()}_${generateRandomDigits(5)}`;
-      const label = wasSessionExam
-        ? `Sesja: ${activeSessionTitle || "Egzamin"}`
-        : (selectedQualification === "RANDOM-SET"
-          ? "Losowy zestaw pytań (bez czasu)"
-          : (selectedQualification === "ALL" ? "Wszystkie kwalifikacje" : (selectedQualification || "Test")));
-
-      const resultRecord = {
-        kind: wasSessionExam ? "session_exam" : "home_test",
-        randomDigits,
-        candidateLogin: loggedCandidate?.login || "gosciowy",
-        candidateName: loggedCandidate?.name || loggedCandidate?.login || auth.currentUser?.email || "Zdający",
-        centerName: loggedCandidate?.centerName || (loggedCenter && isCenterApproved(loggedCenter) ? loggedCenter.name : ""),
-        qualificationLabel: label,
-        maxPoints: maxPts,
-        passPoints: passPts,
-        totalPoints: correctCount,
-        percentScore: pct,
-        passed,
-        graded: true,
-        items,
-        clientNonce
-      };
-
-      let finalId = `wyn_${Date.now()}_${randomDigits}`;
-      try {
-        const docRef = await addDoc(submissionsCol, { ...resultRecord, createdAt: serverTimestamp() });
-        finalId = docRef.id;
-      } catch {
-        localSubmissions = [{ id: finalId, ...resultRecord }, ...localSubmissions];
-        saveLocalList(LOCAL_SUB_KEY, localSubmissions);
-      }
+      if (!isExamActive && !wasSession && !wasRandom) return;
 
       isExamActive = false;
       isSessionExamMode = false;
       isRandomMode = false;
-      activeSessionTitle = "";
-      selectedQualification = null;
+      stopExamTimer();
       syncWorkspaceVisibility();
-      renderSubmissionsDropdown();
 
-      const targetHash = `#wynik-${finalId}-${randomDigits}`;
+      const activePool = wasSession ? sessionExamQuestions : randomSubset;
+      const totalExamQ = activePool.length;
+      let correctCount = 0;
+      let answeredCount = 0;
+
+      const gradedItems = activePool.map(qItem => {
+        const chosen = answeredMap.get(qItem.id) || null;
+        if (chosen) answeredCount++;
+        const isOk = chosen === qItem.correct;
+        if (isOk) {
+          correctCount++;
+          wrongIds.delete(qItem.id);
+        } else if (chosen) {
+          wrongIds.add(qItem.id);
+        }
+        return {
+          questionId: qItem.id,
+          text: qItem.text,
+          options: qItem.options || {},
+          correct: qItem.correct,
+          explanation: qItem.explanation || "",
+          selectedAnswer: chosen,
+          pointsAwarded: isOk ? 1 : 0
+        };
+      });
+
+      scoreCorrect = correctCount;
+      scoreTotal = totalExamQ;
+      const pct = totalExamQ > 0 ? Math.round((correctCount / totalExamQ) * 100) : 0;
+      const passed = totalExamQ > 0 && correctCount >= Math.ceil(totalExamQ * 0.5);
+
+      examSummaryDetails.textContent =
+        `${autoFinished ? "Czas minął! " : ""}Odpowiedziano na ${answeredCount} z ${totalExamQ} pytań. ` +
+        `Wynik: ${correctCount} / ${totalExamQ} pkt (${pct}%) — ${passed ? "ZDANY (próg 50%)" : "NIEZDANY (poniżej 50%)"}.`;
+      examSummaryCard.classList.add("visible");
+      renderQuestions();
+
+      const randomDigits = generateRandomDigits(7);
+      const qualLabel = wasSession
+        ? `Sesja: ${activeSessionTitle || "Egzamin"}`
+        : (activeSessionTitle || (selectedQualification && selectedQualification !== "ALL" ? selectedQualification : "Zestaw testowy"));
+
+      const submissionPayload = {
+        kind: wasSession ? "session_exam" : "practice_exam",
+        qualification: selectedQualification || "ALL",
+        qualificationLabel: qualLabel,
+        candidateId: loggedCandidate?.id || "",
+        candidateLogin: loggedCandidate?.login || "",
+        candidateName: loggedCandidate?.name || loggedCandidate?.login || "Zdający (tryb otwarty)",
+        candidateClass: loggedCandidate?.className || "",
+        centerId: loggedCandidate?.centerId || "",
+        centerName: loggedCandidate?.centerName || "",
+        items: gradedItems,
+        totalPoints: correctCount,
+        maxPoints: totalExamQ,
+        percentScore: pct,
+        passed,
+        graded: true,
+        resultHashSuffix: randomDigits
+      };
+
+      let savedId = `sub_${Date.now()}_${generateRandomDigits(4)}`;
+      try {
+        const ref = await addDoc(submissionsCol, { ...submissionPayload, createdAt: serverTimestamp() });
+        savedId = ref.id;
+      } catch {
+        localSubmissions = [{ id: savedId, ...submissionPayload }, ...localSubmissions];
+        saveLocalList(LOCAL_SUB_KEY, localSubmissions);
+      }
+
+      renderSubmissionsDropdown();
+      const targetHash = `#wynik-${savedId}-${randomDigits}`;
       window.location.hash = targetHash;
       await renderPublicResultFromHash();
-      showToast(`Wynik: ${correctCount}/${maxPts} (${pct}%). Link: ${targetHash}`);
+      showToast(`Zapisano wynik. Link publiczny: ${targetHash}`);
     }
 
-    closeExamModal.addEventListener("click", () => closeFloatingModal(examModal));
+    closeExamModal.addEventListener("click", () => {
+      pendingQualificationForModal = null;
+      closeFloatingModal(examModal);
+    });
 
     startExamForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!pendingQualificationForModal) return;
+
       if (window.location.hash) {
         window.location.hash = "";
         publicResultView.classList.remove("active");
       }
 
-      const targetQual = pendingQualificationForModal || "ALL";
-      isSessionExamMode = false;
-      activeSessionTitle = "";
-      selectedQualification = targetQual;
-      syncWorkspaceVisibility();
-
-      const pool = getBasePoolForSelection();
-      if (pool.length === 0) {
-        showToast("Brak pytań do rozpoczęcia testu.");
-        return;
-      }
-
-      const desiredCount = Math.min(
-        Math.max(1, parseInt(document.getElementById("examQuestionsCount").value, 10) || 1),
-        pool.length
-      );
-      const isTimed = examTimedModeSelect.value === "yes";
+      const targetQual = pendingQualificationForModal;
+      const useTimer = examTimedModeSelect.value === "yes";
       const minutes = parseInt(document.getElementById("examDurationMinutes").value, 10) || 15;
+      const requestedCount = parseInt(document.getElementById("examQuestionsCount").value, 10) || 10;
 
-      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, desiredCount);
+      const pool = targetQual === "ALL"
+        ? allQuestions
+        : allQuestions.filter(item => (item.qualification || "").trim().toLowerCase() === targetQual.toLowerCase());
+
+      if (pool.length === 0) return;
+
+      closeFloatingModal(examModal);
+      pendingQualificationForModal = null;
+      stopExamTimer();
+
+      const count = Math.min(Math.max(1, requestedCount), pool.length);
+      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+
+      selectedQualification = targetQual;
       randomSubset = shuffled;
       examQuestionIds = shuffled.map(x => x.id);
+      activeSessionTitle = targetQual === "ALL" ? `Test (${count} pytań)` : `${targetQual} (${count} pytań)`;
+      isRandomMode = true;
+      isSessionExamMode = false;
+      isExamActive = useTimer;
 
       answeredMap.clear();
       wrongIds.clear();
@@ -5747,35 +5904,27 @@
       scoreTotal = 0;
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
-      isRandomMode = true;
-      isExamActive = isTimed;
-
       examSummaryCard.classList.remove("visible");
-      closeFloatingModal(examModal);
-      resetViewBtn.style.display = "inline-flex";
+      resetViewBtn.style.display = "none";
 
-      stopExamTimer();
-      if (isTimed) {
+      if (useTimer) {
         examSecondsLeft = minutes * 60;
-        finishExamBtn.style.display = "inline-flex";
+        examTimerText.textContent = formatTime(examSecondsLeft);
         examTimerBadge.classList.add("active");
-        examTimerText.textContent = formatSeconds(examSecondsLeft);
+        examTimerBadge.classList.remove("danger");
+        finishExamBtn.style.display = "inline-flex";
 
         examInterval = setInterval(() => {
           examSecondsLeft--;
-          examTimerText.textContent = formatSeconds(Math.max(0, examSecondsLeft));
-          examTimerBadge.classList.toggle("danger", examSecondsLeft <= 60);
+          examTimerText.textContent = formatTime(Math.max(0, examSecondsLeft));
+          if (examSecondsLeft <= 60) examTimerBadge.classList.add("danger");
           if (examSecondsLeft <= 0) finishExam(true);
         }, 1000);
       }
 
       syncWorkspaceVisibility();
       renderQuestions();
-      showToast(
-        isTimed
-          ? `Rozpoczęto test na czas: ${desiredCount} pytań, limit ${minutes} min.`
-          : `Rozpoczęto test bez limitu czasu: ${desiredCount} pytań.`
-      );
+      showToast(useTimer ? `Rozpoczęto test na czas (${minutes} min, ${count} pytań).` : `Rozpoczęto test bez limitu czasu (${count} pytań).`);
     });
 
     finishExamBtn.addEventListener("click", () => finishExam(false));
@@ -5784,6 +5933,7 @@
     reviewWrongExamBtn.addEventListener("click", () => {
       showOnlyWrong = true;
       onlyWrongBtn.classList.add("active-filter");
+      resetViewBtn.style.display = "inline-flex";
       renderQuestions();
     });
 
@@ -5799,35 +5949,52 @@
     onlyWrongBtn.addEventListener("click", () => {
       showOnlyWrong = !showOnlyWrong;
       onlyWrongBtn.classList.toggle("active-filter", showOnlyWrong);
+      if (showOnlyWrong) resetViewBtn.style.display = "inline-flex";
       renderQuestions();
     });
 
     randomTestBtn.addEventListener("click", () => {
       const pool = getBasePoolForSelection();
       if (pool.length === 0) {
-        showToast("Brak pytań do wylosowania w wybranej kwalifikacji.");
+        showToast("Brak pytań w wybranej kwalifikacji.");
         return;
       }
-      const desired = Math.min(Math.max(1, parseInt(randomCountInput.value, 10) || 1), pool.length);
-      randomSubset = [...pool].sort(() => Math.random() - 0.5).slice(0, desired);
+
+      if (window.location.hash) {
+        window.location.hash = "";
+        publicResultView.classList.remove("active");
+      }
+
+      const requested = parseInt(randomCountInput.value, 10) || 10;
+      const count = Math.min(Math.max(1, requested), pool.length);
+      randomSubset = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
       examQuestionIds = randomSubset.map(x => x.id);
-      isSessionExamMode = false;
       isRandomMode = true;
+      isSessionExamMode = false;
+      isExamActive = false;
+      stopExamTimer();
+      answeredMap.clear();
+      wrongIds.clear();
+      scoreCorrect = 0;
+      scoreTotal = 0;
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
+      examSummaryCard.classList.remove("visible");
       resetViewBtn.style.display = "inline-flex";
       syncWorkspaceVisibility();
       renderQuestions();
-      showToast(`Wylosowano ${randomSubset.length} pytań.`);
+      showToast(`Wylosowano test: ${count} pytań.`);
     });
 
     resetViewBtn.addEventListener("click", () => {
-      stopExamTimer();
-      isExamActive = false;
-      isSessionExamMode = false;
       isRandomMode = false;
+      isSessionExamMode = false;
+      isExamActive = false;
+      stopExamTimer();
       randomSubset = [];
       showOnlyWrong = false;
+      searchQuery = "";
+      searchInput.value = "";
       onlyWrongBtn.classList.remove("active-filter");
       resetViewBtn.style.display = "none";
       syncWorkspaceVisibility();
@@ -5839,11 +6006,10 @@
       isExamActive = false;
       isSessionExamMode = false;
       isRandomMode = false;
-      randomSubset = [];
-      answeredMap.clear();
-      wrongIds.clear();
       scoreCorrect = 0;
       scoreTotal = 0;
+      answeredMap.clear();
+      wrongIds.clear();
       showOnlyWrong = false;
       onlyWrongBtn.classList.remove("active-filter");
       resetViewBtn.style.display = "none";
@@ -5853,10 +6019,48 @@
       showToast("Sesja została wyzerowana.");
     });
 
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        [authModal, examModal, randomSetModal, staffFloatingModal, assignSessionFloatingModal, floatingNoticeBackdrop]
+          .some(m => m.classList.contains("open"))
+      ) {
+        return;
+      }
+      if (!selectedQualification || visibleQuestions.length === 0) return;
+
+      const currentIdx = Math.max(0, visibleQuestions.findIndex(x => x.id === focusedQuestionId));
+      const activeQ = visibleQuestions[currentIdx];
+
+      if (e.key === "ArrowDown" || e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        const nextIdx = Math.min(visibleQuestions.length - 1, currentIdx + 1);
+        const nextQ = visibleQuestions[nextIdx];
+        focusQuestion(nextQ.id);
+        document.getElementById(`card-${nextQ.id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else if (e.key === "ArrowUp" || e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const prevIdx = Math.max(0, currentIdx - 1);
+        const prevQ = visibleQuestions[prevIdx];
+        focusQuestion(prevQ.id);
+        document.getElementById(`card-${prevQ.id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else if (["1", "2", "3", "4", "a", "b", "c", "d", "A", "B", "C", "D"].includes(e.key)) {
+        const mapKey = { "1": "A", "2": "B", "3": "C", "4": "D" };
+        const letter = (mapKey[e.key] || e.key).toUpperCase();
+        if (activeQ && activeQ.options?.[letter]) {
+          window.checkAnswer(activeQ.id, letter, activeQ.correct);
+        }
+      }
+    });
+
     renderCategoryControls();
-    updateStats();
-    refreshAuthHeaderUI();
+    renderQualificationsPicker();
     renderCkeSelectsAndLists();
+    updateCandidateBanner();
+    syncWorkspaceVisibility();
     renderPublicResultFromHash();
   </script>
 </body>
