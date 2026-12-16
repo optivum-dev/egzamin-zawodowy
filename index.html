@@ -1612,6 +1612,21 @@
           <button type="button" id="startAssignedSessionBtn" class="btn-success" style="display:none;">▶ Rozpocznij przypisaną sesję</button>
         </div>
       </div>
+
+      <div id="candidatePortalTabsWrap" style="display:none; margin-top:1.15rem; padding-top:1rem; border-top:1px solid var(--glass-border);">
+        <div class="cke-subnav" style="margin-bottom:0.9rem;">
+          <button type="button" id="candTabSessionsBtn" class="subnav-btn btn-glass active">🗓️ Sesje egzaminacyjne</button>
+          <button type="button" id="candTabResultsBtn" class="subnav-btn btn-glass">📊 Wyniki arkuszów (<span id="candResultsCountSpan">0</span>)</button>
+        </div>
+
+        <div id="candSessionsTabPanel">
+          <div id="candidateAssignedSessionsList" class="candidate-list-grid" style="margin-top:0;"></div>
+        </div>
+
+        <div id="candResultsTabPanel" style="display:none;">
+          <div id="candidateResultsList" class="candidate-list-grid" style="margin-top:0;"></div>
+        </div>
+      </div>
     </section>
 
     <section id="publicResultView" class="glass-card">
@@ -2184,18 +2199,11 @@
 
     <div id="questionsWorkspace">
       <section class="glass-card controls-bar">
-        <div class="filter-row">
+        <div class="filter-row" id="workspaceTopFilterRow" style="display:none;">
           <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Szukaj po frazie w wybranym zestawie..." />
-            <button type="button" id="onlyWrongBtn" class="btn-glass">❌ Tylko błędne (<span id="wrongCountSpan">0</span>)</button>
-            <div class="random-group">
-              <label for="randomCountInput">Liczba pytań:</label>
-              <input type="number" id="randomCountInput" class="random-count-input" min="1" max="500" value="10" />
-              <button type="button" id="randomTestBtn" class="btn-primary">🎲 Losuj test</button>
-            </div>
-            <button type="button" id="resetViewBtn" class="btn-glass" style="display:none;">Pełny zestaw</button>
+            <input type="text" id="searchInput" placeholder="Szukaj po frazie w wybranym zestawie..." style="display:none;" />
+            <button type="button" id="onlyWrongBtn" class="btn-glass" style="display:none;">❌ Tylko błędne (<span id="wrongCountSpan">0</span>)</button>
             <button type="button" id="submitUserExamBtn" class="btn-success" style="display:none;">📤 Zakończ i pokaż wynik</button>
-            <button type="button" id="backToQualificationsBtn" class="btn-glass">← Zmień kwalifikację</button>
           </div>
         </div>
 
@@ -2203,13 +2211,14 @@
           <div id="sessionProgressFill" class="progress-fill"></div>
         </div>
 
-        <div class="stats-bar" id="statsBar">
-          <span class="stat-pill">Łącznie w bazie: <strong id="statTotal">0</strong></span>
-          <span id="dynamicCategoryStats" style="display:contents;"></span>
-          <span class="stat-pill" style="margin-left:auto; color:#dbeafe;">
-            Wynik sesji: <strong id="sessionScore">0 / 0</strong>
+        <div class="stats-bar" id="statsBar" style="padding-top:0.4rem; border-top:none;">
+          <span class="stat-pill" id="workspaceClockPill" style="color:#fde68a; border-color:rgba(251,191,36,0.38);">
+            ⏱️ Czas: <strong id="workspaceClockText">00:00</strong>
           </span>
-          <button type="button" id="resetSessionBtn" class="btn-glass" style="padding:0.28rem 0.72rem; font-size:0.78rem;">
+          <span class="stat-pill" style="margin-left:auto; color:#dbeafe;">
+            Postęp / Wynik sesji: <strong id="sessionScore">0 / 0</strong>
+          </span>
+          <button type="button" id="resetSessionBtn" class="btn-glass" style="display:none; padding:0.28rem 0.72rem; font-size:0.78rem;">
             ↺ Zeruj sesję
           </button>
         </div>
@@ -3118,7 +3127,6 @@
     const pickerTotalCount = document.getElementById("pickerTotalCount");
     const openAllQualificationsBtn = document.getElementById("openAllQualificationsBtn");
     const questionsWorkspace = document.getElementById("questionsWorkspace");
-    const backToQualificationsBtn = document.getElementById("backToQualificationsBtn");
 
     const newCategoryName = document.getElementById("newCategoryName");
     const addCategoryManualBtn = document.getElementById("addCategoryManualBtn");
@@ -3131,7 +3139,6 @@
     const customSectionsList = document.getElementById("customSectionsList");
     const qCategorySelect = document.getElementById("qCategory");
     const qQualificationSelect = document.getElementById("qQualification");
-    const dynamicCategoryStats = document.getElementById("dynamicCategoryStats");
 
     const questionsContainer = document.getElementById("questionsContainer");
     const adminPanel = document.getElementById("adminPanel");
@@ -3195,11 +3202,18 @@
     const searchInput = document.getElementById("searchInput");
     const onlyWrongBtn = document.getElementById("onlyWrongBtn");
     const wrongCountSpan = document.getElementById("wrongCountSpan");
-    const randomCountInput = document.getElementById("randomCountInput");
-    const randomTestBtn = document.getElementById("randomTestBtn");
-    const resetViewBtn = document.getElementById("resetViewBtn");
+    const workspaceTopFilterRow = document.getElementById("workspaceTopFilterRow");
+    const workspaceClockText = document.getElementById("workspaceClockText");
     const resetSessionBtn = document.getElementById("resetSessionBtn");
     const sessionProgressFill = document.getElementById("sessionProgressFill");
+    const candidatePortalTabsWrap = document.getElementById("candidatePortalTabsWrap");
+    const candTabSessionsBtn = document.getElementById("candTabSessionsBtn");
+    const candTabResultsBtn = document.getElementById("candTabResultsBtn");
+    const candResultsCountSpan = document.getElementById("candResultsCountSpan");
+    const candSessionsTabPanel = document.getElementById("candSessionsTabPanel");
+    const candResultsTabPanel = document.getElementById("candResultsTabPanel");
+    const candidateAssignedSessionsList = document.getElementById("candidateAssignedSessionsList");
+    const candidateResultsList = document.getElementById("candidateResultsList");
 
     function calculatePercentage(points, maxPoints) {
       const earned = Number(points) || 0;
@@ -6276,6 +6290,135 @@
       });
     }
 
+    candTabSessionsBtn.addEventListener("click", () => {
+      candTabSessionsBtn.classList.add("active");
+      candTabResultsBtn.classList.remove("active");
+      candSessionsTabPanel.style.display = "block";
+      candResultsTabPanel.style.display = "none";
+    });
+
+    candTabResultsBtn.addEventListener("click", () => {
+      candTabResultsBtn.classList.add("active");
+      candTabSessionsBtn.classList.remove("active");
+      candResultsTabPanel.style.display = "block";
+      candSessionsTabPanel.style.display = "none";
+      renderCandidatePortalPanels();
+    });
+
+    window.startCandidateSessionById = (sessionId) => {
+      const sess = getAllSessions().find(s => s.id === sessionId);
+      if (sess) startAssignedSessionExam(sess);
+    };
+
+    function getSessionsForLoggedCandidate() {
+      if (!loggedCandidate) return [];
+      const candClasses = new Set(getPersonClasses(loggedCandidate).map(x => x.toLowerCase()));
+      return getAllSessions().filter(s => {
+        if (loggedCandidate.assignedSessionId && s.id === loggedCandidate.assignedSessionId) return true;
+        if (loggedCandidate.assignedSessionTitle && s.title === loggedCandidate.assignedSessionTitle) return true;
+        if (getSessionCandidatesList(s).some(c => c.id === loggedCandidate.id || c.name === loggedCandidate.name)) return true;
+        const sClasses = getSessionClasses(s);
+        if (sClasses.length > 0 && sClasses.some(cls => candClasses.has(cls.toLowerCase()))) return true;
+        return false;
+      });
+    }
+
+    function getSubmissionsForLoggedCandidate() {
+      if (!loggedCandidate) return [];
+      return getSessionExamSubmissions().filter(sub =>
+        (sub.candidateId && sub.candidateId === loggedCandidate.id) ||
+        (sub.candidateLogin && loggedCandidate.login && sub.candidateLogin.toLowerCase() === loggedCandidate.login.toLowerCase()) ||
+        (sub.candidateName && loggedCandidate.name && sub.candidateName.trim().toLowerCase() === loggedCandidate.name.trim().toLowerCase())
+      );
+    }
+
+    function renderCandidatePortalPanels() {
+      if (!loggedCandidate) {
+        candidatePortalTabsWrap.style.display = "none";
+        return;
+      }
+
+      candidatePortalTabsWrap.style.display = isExamActive ? "none" : "block";
+      const mySessions = getSessionsForLoggedCandidate();
+      const mySubs = getSubmissionsForLoggedCandidate();
+      candResultsCountSpan.textContent = String(mySubs.length);
+
+      if (mySessions.length === 0) {
+        candidateAssignedSessionsList.innerHTML = `
+          <div class="empty-state" style="grid-column:1 / -1; padding:1rem;">
+            Brak przypisanych sesji egzaminacyjnych dla Twojego konta.
+          </div>`;
+      } else {
+        candidateAssignedSessionsList.innerHTML = mySessions.map(sess => {
+          const alreadySubmitted = mySubs.find(sub => sub.sessionId === sess.id || sub.sessionTitle === sess.title);
+          const qCount = (sess.questionIds || []).length || Number(sess.questionsCount || 0);
+          return `
+            <div class="candidate-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                <strong>🗓️ ${escapeHtml(sess.title)}</strong>
+                <span class="badge ${alreadySubmitted ? "badge-account" : "badge-class"}">
+                  ${alreadySubmitted ? "✓ Arkusz wysłany" : `${qCount} pytań`}
+                </span>
+              </div>
+              <span>Ośrodek: <strong>${escapeHtml(sess.centerName || loggedCandidate.centerName || "Brak")}</strong></span>
+              <span>Liczba pytań: <strong>${qCount}</strong></span>
+              <div class="card-crud-actions">
+                <button type="button" class="btn-success" style="padding:0.36rem 0.78rem; font-size:0.8rem;"
+                  onclick="startCandidateSessionById('${escapeHtml(sess.id)}')">
+                  ▶ ${alreadySubmitted ? "Rozwiąż ponownie" : "Rozpocznij sesję"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (mySubs.length === 0) {
+        candidateResultsList.innerHTML = `
+          <div class="empty-state" style="grid-column:1 / -1; padding:1rem;">
+            Brak rozwiązanych arkuszów egzaminacyjnych. Po rozwiązaniu arkusza i ocenie przez egzaminatora pojawi się on tutaj.
+          </div>`;
+      } else {
+        candidateResultsList.innerHTML = mySubs.map(sub => {
+          const isGraded = Boolean(sub.graded);
+          const pts = Number(sub.pointsAwarded ?? sub.score ?? 0);
+          const maxPts = Number(sub.maxPoints ?? sub.total ?? (sub.answers || []).length ?? 0);
+          const pct = calculatePercentage(pts, maxPts);
+          const passed = pct >= 50;
+
+          if (!isGraded) {
+            return `
+              <div class="candidate-card pending-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                  <strong>📄 ${escapeHtml(sub.sessionTitle || "Sesja egzaminacyjna")}</strong>
+                  <span class="badge badge-pending">⏳ Oczekuje na ocenę egzaminatora</span>
+                </div>
+                <span>Status: <strong>Arkusz przekazany do sprawdzenia przez egzaminatora.</strong></span>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Wynik punktowy i procentowy zostanie wyświetlony po zatwierdzeniu oceny.</span>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="candidate-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                <strong>📄 ${escapeHtml(sub.sessionTitle || "Sesja egzaminacyjna")}</strong>
+                <span class="pass-pill ${passed ? "passed" : "failed"}">
+                  ${passed ? `ZDANY (${pct}%)` : `NIEZDANY (${pct}%)`}
+                </span>
+              </div>
+              <span>Wynik: <strong>${pts} / ${maxPts} pkt (${pct}%)</strong> • Próg zaliczenia: <strong>50%</strong></span>
+              <div class="card-crud-actions">
+                <a href="#wynik-id-${encodeURIComponent(sub.resultCode || sub.id)}" class="btn-primary" style="text-decoration:none; padding:0.32rem 0.72rem; font-size:0.78rem; border-radius:9px;">
+                  🔍 Zobacz szczegóły arkusza i uwagi
+                </a>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
     function updateCandidateBanner() {
       if (loggedCandidate) {
         candidateBannerCard.classList.add("visible");
@@ -6287,17 +6430,13 @@
           ? `Placówka / Ośrodek egzaminacyjny: ${loggedCandidate.centerName}`
           : "Placówka / Ośrodek egzaminacyjny: nie przypisano";
 
-        const assignedSession = getAllSessions().find(s =>
-          (loggedCandidate.assignedSessionId && s.id === loggedCandidate.assignedSessionId) ||
-          (loggedCandidate.assignedSessionTitle && s.title === loggedCandidate.assignedSessionTitle)
-        ) || getAllSessions().find(s =>
-          getSessionCandidatesList(s).some(c => c.id === loggedCandidate.id || c.name === loggedCandidate.name)
-        );
+        const mySessions = getSessionsForLoggedCandidate();
+        const assignedSession = mySessions[0] || null;
 
         if (assignedSession) {
           candidateBannerSession.textContent =
             `Przypisana sesja egzaminacyjna: „${assignedSession.title}” (${(assignedSession.questionIds || []).length} wylosowanych pytań)`;
-          startAssignedSessionBtn.style.display = "inline-flex";
+          startAssignedSessionBtn.style.display = isExamActive ? "none" : "inline-flex";
           startAssignedSessionBtn.onclick = () => startAssignedSessionExam(assignedSession);
         } else if (loggedCandidate.assignedSessionTitle) {
           candidateBannerSession.textContent = `Przypisana sesja egzaminacyjna: „${loggedCandidate.assignedSessionTitle}”`;
@@ -6306,8 +6445,11 @@
           candidateBannerSession.textContent = "Brak przypisanej sesji egzaminacyjnej.";
           startAssignedSessionBtn.style.display = "none";
         }
+        renderCandidatePortalPanels();
         return;
       }
+
+      candidatePortalTabsWrap.style.display = "none";
 
       if (loggedCenter && isCenterApproved(loggedCenter)) {
         candidateBannerCard.classList.add("visible");
@@ -6369,7 +6511,7 @@
       searchQuery = "";
       searchInput.value = "";
       onlyWrongBtn.classList.remove("active-filter");
-      resetViewBtn.style.display = "none";
+      workspaceTopFilterRow.style.display = "none";
       examSummaryCard.classList.remove("visible");
 
       answeredMap.clear();
@@ -6379,10 +6521,24 @@
       updateSessionScore();
 
       qualificationPickerSection.style.display = "none";
+      candidatePortalTabsWrap.style.display = "none";
+      startAssignedSessionBtn.style.display = "none";
       questionsWorkspace.classList.add("active");
       submitUserExamBtn.style.display = "none";
       finishExamBtn.style.display = "inline-flex";
-      examTimerBadge.classList.remove("active", "danger");
+
+      let elapsedSeconds = 0;
+      examTimerText.textContent = "00:00";
+      if (workspaceClockText) workspaceClockText.textContent = "00:00";
+      examTimerBadge.classList.add("active");
+      examInterval = setInterval(() => {
+        elapsedSeconds += 1;
+        const mins = Math.floor(elapsedSeconds / 60);
+        const secs = elapsedSeconds % 60;
+        const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        examTimerText.textContent = formatted;
+        if (workspaceClockText) workspaceClockText.textContent = formatted;
+      }, 1000);
 
       renderQuestions();
       showToast(`Rozpoczęto sesję: ${activeSessionTitle}`);
@@ -6840,10 +6996,6 @@
           }).join("")
         : `<span class="field-hint">Brak kwalifikacji w bazie. Dodaj pierwszą kwalifikację powyżej.</span>`;
 
-      dynamicCategoryStats.innerHTML = categories.map(c => {
-        const count = allQuestions.filter(qItem => qItem.category === c.id).length;
-        return `<span class="stat-pill">${escapeHtml(c.label)}: <strong>${count}</strong></span>`;
-      }).join("");
     }
 
     async function addCustomCategory(rawName) {
@@ -6861,9 +7013,9 @@
       const fbRes = await saveToFirebase("categories", catPayload, null);
 
       if (fbRes.synced) {
-        firestoreCategories.push({ id: fbRes.id, ...catPayload });
+        firestoreCategories.push({ ...catPayload, docId: fbRes.id, id });
       } else {
-        localCategories = [...localCategories, { id: fbRes.id, ...catPayload }];
+        localCategories = [...localCategories, { ...catPayload, docId: fbRes.id, id }];
         saveLocalList(LOCAL_CAT_KEY, localCategories);
       }
 
@@ -6888,13 +7040,23 @@
       if (!nextLabel || !nextLabel.trim()) return;
       const trimmed = nextLabel.trim();
 
-      localCategories = localCategories.map(c => c.id === catId ? { ...c, label: trimmed } : c);
-      firestoreCategories = firestoreCategories.map(c => c.id === catId ? { ...c, label: trimmed } : c);
+      const matchingRemotes = firestoreCategories.filter(
+        c => c.id === catId || c.docId === catId || (c.label || "").trim().toLowerCase() === current.label.trim().toLowerCase()
+      );
+
+      localCategories = localCategories.map(c =>
+        (c.id === catId || c.docId === catId) ? { ...c, label: trimmed } : c
+      );
+      firestoreCategories = firestoreCategories.map(c =>
+        (c.id === catId || c.docId === catId) ? { ...c, label: trimmed } : c
+      );
       saveLocalList(LOCAL_CAT_KEY, localCategories);
 
-      const remoteMatch = firestoreCategories.find(c => c.id === catId);
-      if (remoteMatch?.id) {
-        await saveToFirebase("categories", { id: catId, label: trimmed }, remoteMatch.id);
+      for (const rem of matchingRemotes) {
+        const targetDocId = rem.docId || rem.id;
+        if (targetDocId) {
+          await saveToFirebase("categories", { id: catId, label: trimmed }, targetDocId);
+        }
       }
 
       renderCategoryControls();
@@ -6909,26 +7071,56 @@
       if (!current) return;
       const confirmed = await openFloatingConfirm({
         title: "Usuwanie kierunku",
-        message: `Czy na pewno chcesz usunąć kierunek „${current.label}”?`,
+        message: `Czy na pewno chcesz usunąć kierunek „${current.label}” z bazy danych?`,
         confirmLabel: "🗑️ Usuń kierunek"
       });
       if (!confirmed) return;
 
-      const remoteMatch = firestoreCategories.find(c => c.id === catId);
-      localCategories = localCategories.filter(c => c.id !== catId);
-      firestoreCategories = firestoreCategories.filter(c => c.id !== catId);
+      const matchingRemotes = firestoreCategories.filter(
+        c => c.id === catId || c.docId === catId || (c.label || "").trim().toLowerCase() === current.label.trim().toLowerCase()
+      );
+
+      localCategories = localCategories.filter(
+        c => c.id !== catId && c.docId !== catId && (c.label || "").trim().toLowerCase() !== current.label.trim().toLowerCase()
+      );
+      firestoreCategories = firestoreCategories.filter(
+        c => c.id !== catId && c.docId !== catId && (c.label || "").trim().toLowerCase() !== current.label.trim().toLowerCase()
+      );
       saveLocalList(LOCAL_CAT_KEY, localCategories);
 
-      if (remoteMatch?.id) {
-        await deleteFromFirebase("categories", remoteMatch.id);
+      for (const rem of matchingRemotes) {
+        const targetDocId = rem.docId || rem.id;
+        if (targetDocId) {
+          await deleteFromFirebase("categories", targetDocId);
+        }
       }
 
+      const affectedSections = firestoreSections.filter(s => (s.category || "") === catId);
+      for (const sec of affectedSections) {
+        const targetSecDocId = sec.docId || sec.id;
+        if (targetSecDocId) {
+          await saveToFirebase("sections", { name: sec.name, category: "" }, targetSecDocId);
+        }
+      }
+      firestoreSections = firestoreSections.map(s => (s.category || "") === catId ? { ...s, category: "" } : s);
+      localSections = localSections.map(s => (typeof s === "object" && (s.category || "") === catId) ? { ...s, category: "" } : s);
+      saveLocalList(LOCAL_SEC_KEY, localSections);
+
+      const affectedQuestions = allQuestions.filter(qItem => (qItem.category || "").trim() === catId);
+      for (const qItem of affectedQuestions) {
+        const updatedQ = { ...qItem, category: "" };
+        await saveToFirebase("questions", updatedQ, qItem.id);
+        localQuestions = localQuestions.map(x => x.id === qItem.id ? updatedQ : x);
+        firestoreQuestions = firestoreQuestions.map(x => x.id === qItem.id ? updatedQ : x);
+      }
+      saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
+
       if (pickerCategory === catId) pickerCategory = "all";
+      syncAllQuestions();
       renderCategoryControls();
-      renderPanelQuestionsManager();
       updateStats();
       if (!isAnyUserLoggedIn()) renderQualificationsPicker();
-      showToast(`Usunięto kierunek: ${current.label}`);
+      showToast(`Usunięto kierunek z bazy: ${current.label}`);
     };
 
     async function addCustomSection(rawName, preferredCategory = "") {
@@ -6946,9 +7138,9 @@
       const fbRes = await saveToFirebase("sections", secPayload, null);
 
       if (fbRes.synced) {
-        firestoreSections.push({ id: fbRes.id, ...secPayload });
+        firestoreSections.push({ ...secPayload, docId: fbRes.id, id: fbRes.id });
       } else {
-        localSections = [...localSections, { id: fbRes.id, ...secPayload }];
+        localSections = [...localSections, { ...secPayload, docId: fbRes.id, id: fbRes.id }];
         saveLocalList(LOCAL_SEC_KEY, localSections);
       }
 
@@ -6971,6 +7163,10 @@
       if (!nextName || !nextName.trim()) return;
       const trimmed = nextName.trim();
 
+      const matchingRemotes = firestoreSections.filter(
+        s => (s.name || "").trim().toLowerCase() === currentName.trim().toLowerCase()
+      );
+
       localSections = localSections.map(s => {
         const n = typeof s === "string" ? s : s.name;
         if (n.toLowerCase() === currentName.toLowerCase()) {
@@ -6978,12 +7174,16 @@
         }
         return s;
       });
-      firestoreSections = firestoreSections.map(s => s.name.toLowerCase() === currentName.toLowerCase() ? { ...s, name: trimmed } : s);
+      firestoreSections = firestoreSections.map(s =>
+        (s.name || "").trim().toLowerCase() === currentName.trim().toLowerCase() ? { ...s, name: trimmed } : s
+      );
       saveLocalList(LOCAL_SEC_KEY, localSections);
 
-      const remoteSec = firestoreSections.find(s => s.name.toLowerCase() === trimmed.toLowerCase());
-      if (remoteSec?.id) {
-        await saveToFirebase("sections", { name: trimmed, category: remoteSec.category || "" }, remoteSec.id);
+      for (const rem of matchingRemotes) {
+        const targetDocId = rem.docId || rem.id;
+        if (targetDocId) {
+          await saveToFirebase("sections", { name: trimmed, category: rem.category || "" }, targetDocId);
+        }
       }
 
       const affectedQuestions = allQuestions.filter(qItem => (qItem.qualification || "").trim().toLowerCase() === currentName.toLowerCase());
@@ -7011,22 +7211,41 @@
       const currentName = secObj?.name || secName;
       const confirmed = await openFloatingConfirm({
         title: "Usuwanie kwalifikacji",
-        message: `Czy na pewno chcesz usunąć kwalifikację „${currentName}” z listy?`,
+        message: `Czy na pewno chcesz usunąć kwalifikację „${currentName}” z bazy danych?`,
         confirmLabel: "🗑️ Usuń kwalifikację"
       });
       if (!confirmed) return;
 
-      const remoteSec = firestoreSections.find(s => s.name.toLowerCase() === currentName.toLowerCase());
+      const matchingRemotes = firestoreSections.filter(
+        s => (s.name || "").trim().toLowerCase() === currentName.trim().toLowerCase()
+      );
       localSections = localSections.filter(s => {
         const n = typeof s === "string" ? s : s.name;
         return n.toLowerCase() !== currentName.toLowerCase();
       });
-      firestoreSections = firestoreSections.filter(s => s.name.toLowerCase() !== currentName.toLowerCase());
+      firestoreSections = firestoreSections.filter(s => {
+        const n = typeof s === "string" ? s : s.name;
+        return n.toLowerCase() !== currentName.toLowerCase();
+      });
       saveLocalList(LOCAL_SEC_KEY, localSections);
 
-      if (remoteSec?.id) {
-        await deleteFromFirebase("sections", remoteSec.id);
+      for (const rem of matchingRemotes) {
+        const targetDocId = rem.docId || rem.id;
+        if (targetDocId) {
+          await deleteFromFirebase("sections", targetDocId);
+        }
       }
+
+      const affectedQuestions = allQuestions.filter(
+        qItem => (qItem.qualification || "").trim().toLowerCase() === currentName.toLowerCase()
+      );
+      for (const qItem of affectedQuestions) {
+        const updatedQ = { ...qItem, qualification: "" };
+        await saveToFirebase("questions", updatedQ, qItem.id);
+        localQuestions = localQuestions.map(x => x.id === qItem.id ? updatedQ : x);
+        firestoreQuestions = firestoreQuestions.map(x => x.id === qItem.id ? updatedQ : x);
+      }
+      saveLocalList(LOCAL_QUESTIONS_KEY, localQuestions);
 
       if (selectedQualification && selectedQualification.toLowerCase() === currentName.toLowerCase()) {
         selectedQualification = null;
@@ -7034,9 +7253,10 @@
         if (!isAnyUserLoggedIn()) qualificationPickerSection.style.display = "block";
       }
 
+      syncAllQuestions();
       renderCategoryControls();
       if (!isAnyUserLoggedIn()) renderQualificationsPicker();
-      showToast(`Usunięto kwalifikację: ${currentName}`);
+      showToast(`Usunięto kwalifikację z bazy: ${currentName}`);
     };
 
     addCategoryManualBtn.addEventListener("click", async () => {
@@ -7250,7 +7470,7 @@
       searchQuery = "";
       searchInput.value = "";
       onlyWrongBtn.classList.remove("active-filter");
-      resetViewBtn.style.display = "inline-flex";
+      workspaceTopFilterRow.style.display = "none";
       examSummaryCard.classList.remove("visible");
 
       answeredMap.clear();
@@ -7287,8 +7507,19 @@
         isPublicTestSubmitted = false;
         examQuestionIds = [];
         finishExamBtn.style.display = "none";
-        submitUserExamBtn.style.display = "inline-flex";
-        examTimerBadge.classList.remove("active", "danger");
+        submitUserExamBtn.style.display = "none";
+        let elapsedSec = 0;
+        examTimerText.textContent = "00:00";
+        if (workspaceClockText) workspaceClockText.textContent = "00:00";
+        examTimerBadge.classList.add("active");
+        examInterval = setInterval(() => {
+          elapsedSec += 1;
+          const m = Math.floor(elapsedSec / 60);
+          const s = elapsedSec % 60;
+          const fmt = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+          examTimerText.textContent = fmt;
+          if (workspaceClockText) workspaceClockText.textContent = fmt;
+        }, 1000);
         showToast(`Rozpoczęto test (${randomSubset.length} pytań). Wynik sprawdzisz po zakończeniu testu.`);
       }
 
@@ -7373,7 +7604,7 @@
       searchQuery = "";
       searchInput.value = "";
       onlyWrongBtn.classList.remove("active-filter");
-      resetViewBtn.style.display = "inline-flex";
+      workspaceTopFilterRow.style.display = "none";
       examSummaryCard.classList.remove("visible");
 
       answeredMap.clear();
@@ -7410,46 +7641,31 @@
         isPublicTestSubmitted = false;
         examQuestionIds = [];
         finishExamBtn.style.display = "none";
-        submitUserExamBtn.style.display = "inline-flex";
-        examTimerBadge.classList.remove("active", "danger");
+        submitUserExamBtn.style.display = "none";
+        let elapsedSec = 0;
+        examTimerText.textContent = "00:00";
+        if (workspaceClockText) workspaceClockText.textContent = "00:00";
+        examTimerBadge.classList.add("active");
+        examInterval = setInterval(() => {
+          elapsedSec += 1;
+          const m = Math.floor(elapsedSec / 60);
+          const s = elapsedSec % 60;
+          const fmt = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+          examTimerText.textContent = fmt;
+          if (workspaceClockText) workspaceClockText.textContent = fmt;
+        }, 1000);
         showToast(`Wylosowano ${randomSubset.length} pytań (${catLabel}) bez limitu czasu.`);
       }
 
       renderQuestions();
     });
 
-    backToQualificationsBtn.addEventListener("click", () => {
-      if (isExamActive) {
-        finishExam(false);
-        return;
-      }
-      clearExamTimer();
-      isSessionExamMode = false;
-      sessionExamQuestions = [];
-      activeSessionTitle = "";
-      isPublicDeferredTestMode = false;
-      isPublicTestSubmitted = false;
-      selectedQualification = null;
-      isRandomMode = false;
-      randomSubset = [];
-      showOnlyWrong = false;
-      searchQuery = "";
-      searchInput.value = "";
-      onlyWrongBtn.classList.remove("active-filter");
-      resetViewBtn.style.display = "none";
-      submitUserExamBtn.style.display = "none";
-      examSummaryCard.classList.remove("visible");
-      questionsWorkspace.classList.remove("active");
-      if (!isAnyUserLoggedIn()) {
-        qualificationPickerSection.style.display = "block";
-        renderQualificationsPicker();
-      }
-    });
-
     function updateExamTimerDisplay() {
       const mins = Math.floor(Math.max(0, examSecondsLeft) / 60);
       const secs = Math.max(0, examSecondsLeft) % 60;
-      examTimerText.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      examTimerText.textContent = formatted;
+      if (workspaceClockText) workspaceClockText.textContent = formatted;
       examTimerBadge.classList.toggle("danger", examSecondsLeft <= 60);
     }
 
@@ -7459,6 +7675,7 @@
         examInterval = null;
       }
       examTimerBadge.classList.remove("active", "danger");
+      if (workspaceClockText) workspaceClockText.textContent = "00:00";
       finishExamBtn.style.display = "none";
     }
 
@@ -7472,6 +7689,11 @@
         return {
           questionId: qItem.id,
           questionText: qItem.text || "",
+          code: qItem.code || "",
+          image: qItem.image || "",
+          options: qItem.options ? { ...qItem.options } : { A: "", B: "", C: "", D: "" },
+          qualification: qItem.qualification || "",
+          explanation: qItem.explanation || "",
           selected,
           correct: qItem.correct || "A",
           isCorrect,
@@ -7566,12 +7788,46 @@
       const ansList = Array.isArray(found.answers) ? found.answers : [];
       publicResultDetailsList.innerHTML = ansList.map((a, idx) => {
         const ok = Boolean(a.isCorrect) || Number(a.points || 0) >= 1;
+        const liveQ = allQuestions.find(qItem => qItem.id === a.questionId) || {};
+        const explanationText = (a.explanation || liveQ.explanation || "").trim();
+        const codeText = a.code || liveQ.code || "";
+        const imageSrc = a.image || liveQ.image || "";
+        const opts = a.options || liveQ.options || null;
+        const qualBadge = a.qualification || liveQ.qualification || "";
+
+        const optionsPreviewHtml = opts
+          ? `<div class="options-grid" style="margin-top:0.75rem;">
+              ${["A", "B", "C", "D"].map(letter => {
+                const txt = opts[letter] ?? "";
+                let cls = "option-btn";
+                let icon = "";
+                if (letter === a.correct) {
+                  cls += " correct";
+                  icon = "✓";
+                } else if (letter === a.selected) {
+                  cls += " wrong";
+                  icon = "✕";
+                }
+                return `
+                  <div class="${cls}" style="cursor:default;">
+                    <span class="option-main">
+                      <span class="option-letter">${letter}</span>
+                      <span class="option-text">${escapeHtml(txt)}</span>
+                    </span>
+                    ${icon ? `<span class="option-status-icon">${icon}</span>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>`
+          : "";
+
         return `
           <div class="glass-card question-card ${ok ? "answered-correct" : "answered-wrong"}">
             <div class="question-header">
               <div class="question-meta-left">
-                <span class="question-index-pill">Pytanie ${idx + 1}</span>
+                <span class="question-index-pill">Pytanie ${idx + 1} / ${ansList.length}</span>
                 <span class="badge ${ok ? "badge-ok" : "badge-pending"}">${ok ? "✓ Poprawnie" : "✕ Błędnie"}</span>
+                ${qualBadge ? `<span class="badge badge-qual">${escapeHtml(qualBadge)}</span>` : ""}
               </div>
               <span style="font-size:0.84rem; color:var(--text-muted);">
                 Wybrano: <strong>${escapeHtml(a.selected || "brak")}</strong> • Poprawna: <strong>${escapeHtml(a.correct || "A")}</strong>
@@ -7579,6 +7835,13 @@
             </div>
             <div class="question-body">
               <div class="question-text" style="margin-bottom:0.4rem;">${escapeHtml(a.questionText || "")}</div>
+              ${codeText ? `<pre class="code-snippet"><code>${escapeHtml(codeText)}</code></pre>` : ""}
+              ${imageSrc ? `<div class="question-image"><img src="${imageSrc}" alt="Grafika do pytania" /></div>` : ""}
+              ${optionsPreviewHtml}
+              ${explanationText
+                ? `<div class="explanation-box visible"><strong>Wyjaśnienie:</strong> ${escapeHtml(explanationText)}</div>`
+                : `<div class="explanation-box visible" style="opacity:0.75;"><strong>Wyjaśnienie:</strong> Brak dodatkowego wyjaśnienia dla tego pytania.</div>`
+              }
               ${a.comment ? `<div class="explanation-box visible"><strong>Komentarz egzaminatora:</strong> ${escapeHtml(a.comment)}</div>` : ""}
             </div>
           </div>
@@ -7665,12 +7928,20 @@
         questionsWorkspace.classList.remove("active");
         selectedQualification = null;
         applyAuthUiState();
+
+        const handleLogoutAfterSession = () => {
+          okFloatingNoticeBtn.removeEventListener("click", handleLogoutAfterSession);
+          closeFloatingNoticeBtn.removeEventListener("click", handleLogoutAfterSession);
+          logoutBtn.click();
+        };
+        okFloatingNoticeBtn.addEventListener("click", handleLogoutAfterSession);
+        closeFloatingNoticeBtn.addEventListener("click", handleLogoutAfterSession);
+
         openFloatingNotice(
-          "✓ Sesja egzaminacyjna zakończona",
+          "✓ Arkusz został zapisany",
           `
-            <p>Twój arkusz dla sesji <strong>${escapeHtml(subRecord.sessionTitle)}</strong> został zapisany do oceny przez egzaminatora.</p>
-            <p style="font-size:0.84rem; color:var(--text-muted);">
-              Wynik automatyczny: <strong>${correct} / ${total} (${pct}%)</strong> • Próg zaliczenia: <strong>50%</strong>.
+            <p style="font-size:0.96rem; line-height:1.55;">
+              Dziękujemy za rozwiązanie arkusza. Wyniki zobaczysz w zakładce <strong>Wyniki arkuszów</strong> po ocenie przez egzaminatora. Kliknij <strong>OK</strong> i wyloguj się.
             </p>
           `
         );
@@ -7709,6 +7980,7 @@
       const pct = calculatePercentage(correct, total);
       const passed = pct >= 50;
 
+      clearExamTimer();
       isPublicTestSubmitted = true;
       submitUserExamBtn.style.display = "none";
       bottomTestFooter.classList.remove("visible");
@@ -7738,9 +8010,10 @@
       }
       publicResultView.classList.remove("active");
       questionsWorkspace.classList.add("active");
+      workspaceTopFilterRow.style.display = "flex";
+      onlyWrongBtn.style.display = "inline-flex";
       showOnlyWrong = true;
       onlyWrongBtn.classList.add("active-filter");
-      resetViewBtn.style.display = "inline-flex";
       renderQuestions();
     });
 
@@ -8318,21 +8591,25 @@
       const totalVisible = visibleQuestions.length;
       if (totalVisible === 0) {
         sessionProgressFill.style.width = "0%";
+        document.getElementById("sessionScore").textContent = "0 / 0";
         return;
       }
       const answeredInVisible = visibleQuestions.filter(qItem => answeredMap.has(qItem.id)).length;
       const pct = Math.round((answeredInVisible / totalVisible) * 100);
       sessionProgressFill.style.width = `${pct}%`;
+      if (isExamActive || (isPublicDeferredTestMode && !isPublicTestSubmitted)) {
+        document.getElementById("sessionScore").textContent = `${answeredInVisible} / ${totalVisible} odpowiedzi`;
+      } else {
+        document.getElementById("sessionScore").textContent = `${scoreCorrect} / ${scoreTotal}`;
+      }
     }
 
     function updateSessionScore() {
-      document.getElementById("sessionScore").textContent = `${scoreCorrect} / ${scoreTotal}`;
       updateProgress();
     }
 
     function updateStats() {
-      document.getElementById("statTotal").textContent = String(allQuestions.length);
-      wrongCountSpan.textContent = String(wrongIds.size);
+      if (wrongCountSpan) wrongCountSpan.textContent = String(wrongIds.size);
     }
 
     function shuffleArray(arr) {
@@ -8355,37 +8632,7 @@
       renderQuestions();
     });
 
-    randomTestBtn.addEventListener("click", () => {
-      const pool = getQuestionsForQualification(selectedQualification || "__ALL__");
-      if (pool.length === 0) {
-        showToast("Brak pytań do wylosowania.");
-        return;
-      }
-      const count = Math.max(1, Math.min(pool.length, parseInt(randomCountInput.value, 10) || 10));
-      randomSubset = shuffleArray(pool).slice(0, count);
-      isRandomMode = true;
-      showOnlyWrong = false;
-      onlyWrongBtn.classList.remove("active-filter");
-      resetViewBtn.style.display = "inline-flex";
-      answeredMap.clear();
-      wrongIds.clear();
-      scoreCorrect = 0;
-      scoreTotal = 0;
-      updateSessionScore();
-      renderQuestions();
-      showToast(`Wylosowano test: ${randomSubset.length} pytań.`);
-    });
 
-    resetViewBtn.addEventListener("click", () => {
-      isRandomMode = false;
-      randomSubset = [];
-      showOnlyWrong = false;
-      searchQuery = "";
-      searchInput.value = "";
-      onlyWrongBtn.classList.remove("active-filter");
-      resetViewBtn.style.display = "none";
-      renderQuestions();
-    });
 
     resetSessionBtn.addEventListener("click", () => {
       answeredMap.clear();
@@ -8421,7 +8668,6 @@
       searchQuery = "";
       searchInput.value = "";
       onlyWrongBtn.classList.remove("active-filter");
-      resetViewBtn.style.display = "none";
       submitUserExamBtn.style.display = "none";
       examSummaryCard.classList.remove("visible");
       questionsWorkspace.classList.remove("active");
@@ -8449,14 +8695,20 @@
     });
 
     onSnapshot(categoriesCol, (snapshot) => {
-      firestoreCategories = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      firestoreCategories = snapshot.docs.map(d => {
+        const data = d.data() || {};
+        return { ...data, docId: d.id, id: data.id || d.id };
+      });
       renderCategoryControls();
       updateStats();
       if (!isAnyUserLoggedIn() && !publicResultView.classList.contains("active")) renderQualificationsPicker();
     }, () => {});
 
     onSnapshot(sectionsCol, (snapshot) => {
-      firestoreSections = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      firestoreSections = snapshot.docs.map(d => {
+        const data = d.data() || {};
+        return { ...data, docId: d.id, id: d.id };
+      });
       renderCategoryControls();
       if (!isAnyUserLoggedIn() && !publicResultView.classList.contains("active")) renderQualificationsPicker();
     }, () => {});
@@ -8493,6 +8745,7 @@
     onSnapshot(submissionsCol, (snapshot) => {
       firestoreSubmissions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       renderCkeSelectsAndLists();
+      updateCandidateBanner();
       if (activeGradingSubmissionId) {
         renderGradingSheet(activeGradingSubmissionId);
       }
